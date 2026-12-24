@@ -50,6 +50,7 @@
   let queueIndex = 0;
   let currentWord = null;
   let cardPhase = "answering"; // 'answering' | 'correct' | 'needs_retype' | 'wrong_ready'
+  let retypeAttempts = 0;
   let sessionCorrect = 0;
   let sessionTotal = 0;
   let streak = 0;
@@ -97,6 +98,7 @@
     inputWrap: $("input-wrap"),
     wordInput: $("word-input"),
     clearDropletBtn: $("clear-droplet-btn"),
+    inputStatusPill: $("input-status-pill"),
     revealBtn: $("reveal-btn"),
     submitBtn: $("submit-btn"),
     submitBtnText: $("submit-btn-text"),
@@ -460,6 +462,71 @@
     return cols;
   }
 
+  function summarizeDiffIssue(cols) {
+    const missing = [];
+    const extra = [];
+    const replaces = [];
+
+    cols.forEach((c, idx) => {
+      if (c.kind === "missing") missing.push(c.bottom);
+      else if (c.kind === "extra") extra.push(c.top);
+      else if (c.kind === "replace") replaces.push({ idx, top: c.top, bottom: c.bottom });
+    });
+
+    const totalErr = missing.length + extra.length + replaces.length;
+    if (totalErr === 0) return "";
+    if (totalErr > 4) return "拼写差异较大，请对照下方正确拼写";
+
+    const parts = [];
+    // Detect adjacent letter transposition (e.g. o/r vs r/o)
+    if (
+      replaces.length === 2 &&
+      replaces[1].idx === replaces[0].idx + 1 &&
+      replaces[0].top === replaces[1].bottom &&
+      replaces[0].bottom === replaces[1].top
+    ) {
+      parts.push(`「${replaces[0].bottom}」「${replaces[1].bottom}」顺序颠倒`);
+    } else if (replaces.length === 1) {
+      parts.push(`把「${replaces[0].bottom}」打成了「${replaces[0].top}」`);
+    } else if (replaces.length > 1) {
+      parts.push(`有 ${replaces.length} 处字母拼错`);
+    }
+
+    if (missing.length > 0) {
+      parts.push(`漏打了字母「${missing.join("")}」`);
+    }
+    if (extra.length > 0) {
+      parts.push(`多打了字母「${extra.join("")}」`);
+    }
+    return parts.slice(0, 2).join("，");
+  }
+
+  function showInputStatus(type, message) {
+    if (!els.inputStatusPill) return;
+    if (!message) {
+      els.inputStatusPill.className = "input-status-pill hidden";
+      els.inputStatusPill.textContent = "";
+      return;
+    }
+    els.inputStatusPill.className = "input-status-pill hidden";
+    void els.inputStatusPill.offsetWidth;
+    els.inputStatusPill.textContent = message;
+    els.inputStatusPill.className = `input-status-pill is-${type}`;
+  }
+
+  function setInputShellState(stateClass) {
+    els.inputWrap.className = "glass-input-shell";
+    if (!stateClass) return;
+    void els.inputWrap.offsetWidth;
+    els.inputWrap.classList.add(stateClass);
+  }
+
+  function setSubmitButtonStyle(variant) {
+    els.submitBtn.classList.remove("is-success", "is-retry");
+    if (variant === "success") els.submitBtn.classList.add("is-success");
+    else if (variant === "retry") els.submitBtn.classList.add("is-retry");
+  }
+
   function renderDiff(attempt, target) {
     const cols = computeAlignedDiff(attempt, target);
     const fmt = (ch) => (ch === " " ? "␣" : escapeHtml(ch));
@@ -479,6 +546,11 @@
         return `<span class="diff-col" title="漏掉了 ${escapeHtml(c.bottom)}"><span class="diff-cell missing-slot">_</span><span class="diff-cell expected">${fmt(c.bottom)}</span></span>`;
       })
       .join("");
+
+    els.diffBox.classList.remove("is-updated");
+    void els.diffBox.offsetWidth;
+    els.diffBox.classList.add("is-updated");
+    return summarizeDiffIssue(cols);
   }
 
   /* -------------------- Practice Flow -------------------- */
@@ -522,6 +594,7 @@
 
     currentWord = queue[queueIndex];
     cardPhase = "answering";
+    retypeAttempts = 0;
 
     // Card metadata
     els.cardTag.textContent = currentWord.tag || "未分类";
@@ -563,7 +636,9 @@
     }
 
     // Reset input & feedback
-    els.inputWrap.className = "glass-input-shell";
+    setInputShellState("");
+    showInputStatus("", "");
+    setSubmitButtonStyle("");
     els.wordInput.value = "";
     syncClearDroplet();
     els.wordInput.disabled = false;
@@ -605,6 +680,7 @@
       els.feedbackNote.classList.add("hidden");
     }
 
+    let issueSummary = "";
     if (isCorrect) {
       els.feedbackStatus.textContent = isRetypeSuccess ? "✓ 重打巩固通过" : "✓ 拼写正确";
       els.diffBox.classList.add("hidden");
@@ -612,7 +688,7 @@
     } else {
       els.feedbackStatus.textContent = isReveal ? "已显示答案（记入错词本）" : "✕ 拼写有误（记入错词本）";
       if (!isReveal && userAttempt) {
-        renderDiff(userAttempt, currentWord.word);
+        issueSummary = renderDiff(userAttempt, currentWord.word);
         els.diffBox.classList.remove("hidden");
       } else {
         els.diffBox.classList.add("hidden");
@@ -630,6 +706,7 @@
       els.meaningBlock.classList.remove("hidden");
       els.peekMeaningBtn.classList.add("hidden");
     }
+    return issueSummary;
   }
 
   function incrementDailyCount() {
@@ -653,9 +730,8 @@
     const normalizedTarget = normalizeText(currentWord.word);
 
     if (!normalizedAttempt) {
-      els.inputWrap.classList.remove("state-err");
-      void els.inputWrap.offsetWidth;
-      els.inputWrap.classList.add("state-err");
+      setInputShellState("state-err");
+      showInputStatus("err", "请先输入单词再按 Enter 确认");
       els.wordInput.focus();
       return;
     }
@@ -664,7 +740,9 @@
     if (cardPhase === "needs_retype") {
       if (normalizedAttempt === normalizedTarget) {
         cardPhase = "correct";
-        els.inputWrap.className = "glass-input-shell state-ok";
+        setInputShellState("state-ok");
+        showInputStatus("ok", "✓ 订正成功！按 Enter 进入下一词");
+        setSubmitButtonStyle("success");
         showFeedback({ isCorrect: true, isRetypeSuccess: true });
         setSubmitLabel("下一个词", true);
         els.revealBtn.classList.add("hidden");
@@ -673,10 +751,17 @@
           autoNextTimer = setTimeout(goToNextWord, 850);
         }
       } else {
-        els.inputWrap.className = "glass-input-shell state-err";
-        renderDiff(rawAttempt, currentWord.word);
+        retypeAttempts += 1;
+        setInputShellState("state-err");
+        setSubmitButtonStyle("retry");
+        const issue = renderDiff(rawAttempt, currentWord.word);
         els.diffBox.classList.remove("hidden");
-        els.wordInput.select();
+        els.feedbackStatus.textContent = `✕ 重打仍有误（第 ${retypeAttempts} 次订正）`;
+        showInputStatus("err", `✕ 重打仍有误：${issue || "请对照下方正确拼写"}`);
+        // Keep cursor cleanly at the end instead of jarring select-all highlight
+        const endPos = els.wordInput.value.length;
+        els.wordInput.focus();
+        els.wordInput.setSelectionRange(endPos, endPos);
       }
       return;
     }
@@ -698,7 +783,9 @@
       saveState();
 
       cardPhase = "correct";
-      els.inputWrap.className = "glass-input-shell state-ok";
+      setInputShellState("state-ok");
+      showInputStatus("ok", streak >= 3 ? `✓ 拼写完全正确！已连对 ${streak} 词` : "✓ 拼写完全正确！");
+      setSubmitButtonStyle("success");
       showFeedback({ isCorrect: true });
       setSubmitLabel("下一个词", true);
       els.revealBtn.classList.add("hidden");
@@ -717,21 +804,24 @@
       st.inMistakes = true;
       saveState();
 
-      els.inputWrap.className = "glass-input-shell state-err";
-      showFeedback({ isCorrect: false, userAttempt: rawAttempt, isReveal: false });
+      setInputShellState("state-err");
+      const issue = showFeedback({ isCorrect: false, userAttempt: rawAttempt, isReveal: false });
+      showInputStatus("err", `✕ ${issue || "拼写有误"}`);
       playWordAudio(currentWord.word);
       updateStatsUI();
 
       if (state.settings.requireRetype) {
         cardPhase = "needs_retype";
+        setSubmitButtonStyle("retry");
         els.wordInput.value = "";
         syncClearDroplet();
-        els.wordInput.placeholder = "请重新完整拼写一遍刚才的单词";
+        els.wordInput.placeholder = "请对照下方提示重新完整拼写一遍";
         setSubmitLabel("确认重打", true);
         els.revealBtn.classList.add("hidden");
         els.wordInput.focus();
       } else {
         cardPhase = "wrong_ready";
+        setSubmitButtonStyle("");
         setSubmitLabel("下一个词", true);
         els.revealBtn.classList.add("hidden");
       }
@@ -750,13 +840,15 @@
     incrementDailyCount();
     saveState();
 
-    els.inputWrap.className = "glass-input-shell state-err";
+    setInputShellState("state-err");
     showFeedback({ isCorrect: false, userAttempt: "", isReveal: true });
+    showInputStatus("err", "已展示答案并记入错词本");
     playWordAudio(currentWord.word);
     updateStatsUI();
 
     if (state.settings.requireRetype) {
       cardPhase = "needs_retype";
+      setSubmitButtonStyle("retry");
       els.wordInput.value = "";
       syncClearDroplet();
       els.wordInput.placeholder = "看清楚后完整拼打一遍建立肌肉记忆";
@@ -765,6 +857,7 @@
       els.wordInput.focus();
     } else {
       cardPhase = "wrong_ready";
+      setSubmitButtonStyle("");
       setSubmitLabel("下一个词", true);
       els.revealBtn.classList.add("hidden");
     }
@@ -1204,8 +1297,13 @@
       });
     });
 
-    // GlassInput pinch-off clear droplet
-    els.wordInput.addEventListener("input", syncClearDroplet);
+    // GlassInput pinch-off clear droplet & clear stale error border when user resumes typing
+    els.wordInput.addEventListener("input", () => {
+      syncClearDroplet();
+      if (els.inputWrap.classList.contains("state-err")) {
+        els.inputWrap.classList.remove("state-err");
+      }
+    });
     els.clearDropletBtn.addEventListener("click", () => {
       els.wordInput.value = "";
       syncClearDroplet();
