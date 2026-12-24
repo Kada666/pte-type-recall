@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="white">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,12 +7,16 @@
   <!-- INLINE_CSS -->
 </head>
 <body>
-  <!-- Ambient Luminous Backdrop (gives Liquid Glass real depth & colour to refract) -->
+  <!-- Ambient Luminous Backdrop (crosshair grid + prismatic iridescent spectrum) -->
   <div class="ambient-bg" aria-hidden="true">
-    <span class="orb orb-1"></span>
-    <span class="orb orb-2"></span>
-    <span class="orb orb-3"></span>
+    <div class="ambient-prismatic">
+      <span class="prism-blob prism-1"></span>
+      <span class="prism-blob prism-2"></span>
+      <span class="prism-blob prism-3"></span>
+      <span class="prism-blob prism-4"></span>
+    </div>
     <div class="ambient-grid"></div>
+    <div class="ambient-crosshairs"></div>
   </div>
 
   <div class="app-shell">
@@ -61,8 +65,8 @@
           </svg>
         </button>
         <span class="glass-group-divider" aria-hidden="true"></span>
-        <button class="glass-group-item icon-only" id="theme-toggle-btn" title="切换浅色/深色主题" aria-label="切换主题">
-          <svg id="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button class="glass-group-item" id="theme-toggle-btn" title="切换背景风格：纯白 / 米白 / 深色" aria-label="切换背景风格">
+          <svg id="theme-icon-white" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
             <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -73,9 +77,14 @@
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
           </svg>
-          <svg id="theme-icon-moon" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg id="theme-icon-cream" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            <circle cx="18" cy="6" r="1.5" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <svg id="theme-icon-dark" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
+          <span id="theme-label">纯白</span>
         </button>
       </div>
     </header>
@@ -391,6 +400,20 @@
       </div>
 
       <div class="settings-list">
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">界面背景风格</div>
+            <div class="setting-desc">支持纯白极简、护眼米白与深色极光，均搭配十字网格与液态炫彩折射</div>
+          </div>
+          <div class="glass-select-host setting-select-host">
+            <select id="setting-theme" data-glass-select data-glass-select-size="md" data-glass-align="right" class="field-select" aria-label="界面背景风格">
+              <option value="white">纯白极简</option>
+              <option value="cream">护眼米白</option>
+              <option value="dark">深色极光</option>
+            </select>
+          </div>
+        </div>
+
         <div class="setting-row">
           <div>
             <div class="setting-title">语音引擎</div>

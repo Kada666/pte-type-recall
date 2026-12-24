@@ -10,8 +10,20 @@
     "en-US": "美音 US"
   };
 
+  const THEME_CYCLE = ["white", "cream", "dark"];
+  const THEME_SHORT_LABELS = {
+    white: "纯白",
+    cream: "米白",
+    dark: "深色"
+  };
+  const THEME_FULL_LABELS = {
+    white: "纯白极简",
+    cream: "护眼米白",
+    dark: "深色极光"
+  };
+
   const DEFAULT_SETTINGS = {
-    theme: "light",
+    theme: "white", // 'white' | 'cream' | 'dark'
     mode: "meaning", // 'meaning' | 'audio' | 'both' | 'mistakes'
     tagFilter: "all",
     order: "shuffle", // 'shuffle' | 'mistakes-first' | 'sequential'
@@ -100,8 +112,11 @@
     reinforceTip: $("reinforce-tip"),
 
     themeToggleBtn: $("theme-toggle-btn"),
-    themeIconSun: $("theme-icon-sun"),
-    themeIconMoon: $("theme-icon-moon"),
+    themeIconWhite: $("theme-icon-white"),
+    themeIconCream: $("theme-icon-cream"),
+    themeIconDark: $("theme-icon-dark"),
+    themeLabel: $("theme-label"),
+    settingTheme: $("setting-theme"),
 
     openWordbookBtn: $("open-wordbook-btn"),
     openSettingsBtn: $("open-settings-btn"),
@@ -184,6 +199,9 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+        if (state.settings.theme === "light" || !THEME_CYCLE.includes(state.settings.theme)) {
+          state.settings.theme = "white";
+        }
         state.customWords = Array.isArray(parsed.customWords) ? parsed.customWords : [];
         state.removedBuiltinIds = Array.isArray(parsed.removedBuiltinIds) ? parsed.removedBuiltinIds : [];
         state.stats = parsed.stats && typeof parsed.stats === "object" ? parsed.stats : {};
@@ -813,10 +831,14 @@
   }
 
   function applyTheme() {
-    const theme = state.settings.theme;
+    const theme = THEME_CYCLE.includes(state.settings.theme) ? state.settings.theme : "white";
+    state.settings.theme = theme;
     document.documentElement.setAttribute("data-theme", theme);
-    els.themeIconSun.classList.toggle("hidden", theme === "dark");
-    els.themeIconMoon.classList.toggle("hidden", theme !== "dark");
+    els.themeIconWhite.classList.toggle("hidden", theme !== "white");
+    els.themeIconCream.classList.toggle("hidden", theme !== "cream");
+    els.themeIconDark.classList.toggle("hidden", theme !== "dark");
+    els.themeLabel.textContent = THEME_SHORT_LABELS[theme] || "纯白";
+    if (els.settingTheme) els.settingTheme.value = theme;
   }
 
   function syncSettingsControls() {
@@ -829,6 +851,7 @@
     els.orderSelect.value = state.settings.order;
     els.accentQuickLabel.textContent = ACCENT_LABELS[state.settings.accent] || "英音 UK";
 
+    els.settingTheme.value = state.settings.theme;
     els.settingEngine.value = state.settings.engine;
     els.settingAccent.value = state.settings.accent;
     els.settingRate.value = String(state.settings.rate);
@@ -1128,11 +1151,15 @@
       rebuildQueue(true);
     });
 
-    // Theme toggle
+    // Theme toggle (cycles 纯白 -> 米白 -> 深色)
     els.themeToggleBtn.addEventListener("click", () => {
-      state.settings.theme = state.settings.theme === "dark" ? "light" : "dark";
+      const idx = THEME_CYCLE.indexOf(state.settings.theme);
+      const next = THEME_CYCLE[(idx + 1) % THEME_CYCLE.length];
+      state.settings.theme = next;
       saveState();
       applyTheme();
+      syncAllGlassSelects(false);
+      showToast(`背景已切换：${THEME_FULL_LABELS[next]}`);
     });
 
     // Modal triggers
@@ -1246,6 +1273,11 @@
       });
     };
 
+    bindSetting(els.settingTheme, "theme");
+    els.settingTheme.addEventListener("change", () => {
+      applyTheme();
+      showToast(`背景已切换：${THEME_FULL_LABELS[state.settings.theme]}`);
+    });
     bindSetting(els.settingEngine, "engine");
     bindSetting(els.settingAccent, "accent");
     bindSetting(els.settingRate, "rate", Number);
