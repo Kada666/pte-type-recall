@@ -58,6 +58,13 @@
   --err-bg: rgba(209, 46, 61, 0.1);
   --err-border: rgba(209, 46, 61, 0.3);
 
+  /* High-Contrast Progress Bar (Complementary Amber-Orange to Sapphire Blue) */
+  --progress-shell-bg: rgba(255, 255, 255, 0.88);
+  --progress-shell-border: rgba(15, 23, 42, 0.22);
+  --progress-track-bg: rgba(15, 23, 42, 0.1);
+  --progress-fill: linear-gradient(90deg, #dc4c16 0%, #f07d12 58%, #f59e0b 100%);
+  --progress-fill-shadow: rgba(220, 76, 22, 0.34);
+
   /* Clean Focal Card Surface (Pure solid — zero colour bleed) */
   --card-bg: #ffffff;
   --card-border: rgba(15, 23, 42, 0.085);
@@ -98,6 +105,12 @@
 
   --card-bg: #fffdf8;
   --card-border: rgba(58, 46, 28, 0.09);
+
+  --progress-shell-bg: rgba(255, 253, 248, 0.92);
+  --progress-shell-border: rgba(58, 46, 28, 0.24);
+  --progress-track-bg: rgba(58, 46, 28, 0.11);
+  --progress-fill: linear-gradient(90deg, #d64714 0%, #ea7412 58%, #f59e0b 100%);
+  --progress-fill-shadow: rgba(214, 71, 20, 0.32);
 
   --grid-line: rgba(58, 46, 28, 0.08);
   --crosshair-color: rgba(58, 46, 28, 0.24);
@@ -153,6 +166,12 @@
 
   --card-bg: #151820;
   --card-border: rgba(255, 255, 255, 0.1);
+
+  --progress-shell-bg: rgba(24, 28, 36, 0.9);
+  --progress-shell-border: rgba(255, 255, 255, 0.24);
+  --progress-track-bg: rgba(255, 255, 255, 0.12);
+  --progress-fill: linear-gradient(90deg, #f97316 0%, #fb923c 55%, #fbbf24 100%);
+  --progress-fill-shadow: rgba(249, 115, 22, 0.42);
 
   /* Architectural Crosshair Grid + Quiet Peripheral Prismatic Aurora (Dark) */
   --grid-line: rgba(226, 234, 255, 0.08);
@@ -1221,23 +1240,41 @@ kbd.light {
   color: var(--text);
 }
 
-/* Progress Track */
+/* High-Contrast Framed Progress Bar */
 .progress-track {
   width: 100%;
-  height: 4px;
-  background: var(--glass-track);
+  height: 14px;
+  padding: 2px;
+  background: var(--progress-shell-bg);
+  border: 1.5px solid var(--progress-shell-border);
   border-radius: 999px;
-  overflow: hidden;
   margin-bottom: 24px;
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 2px 8px rgba(15, 23, 42, 0.06),
+    inset 0 1px 3px var(--progress-track-bg);
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-track::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 999px;
+  background: var(--progress-track-bg);
+  pointer-events: none;
 }
 
 .progress-fill {
+  position: relative;
+  z-index: 1;
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #3298ff 0%, #007aff 60%, #34d399 100%);
+  background: var(--progress-fill);
   border-radius: 999px;
-  box-shadow: 0 0 12px var(--brand-glow);
+  box-shadow:
+    0 1px 6px var(--progress-fill-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
   transition: width 0.35s var(--ease-out);
 }
 
