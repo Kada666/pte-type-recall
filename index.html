@@ -5,59 +5,119 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PTE Recall Type — 整词回忆打字练习</title>
   <style>
+/* ==========================================================================
+   PTE Recall Type — Liquid Glass Design System
+   Inspired by bilalgursen/liquid-glass (Apple iOS 26 hybrid frosted optics,
+   pointer-following specular rim lighting, sliding glass lens, gel-pull pills,
+   pinch-off droplet input, and liquid switches).
+   ========================================================================== */
+
 :root {
-  --bg: #f6f4ef;
-  --surface: #ffffff;
-  --surface-subtle: #efece5;
-  --surface-hover: #e7e3d9;
-  --border: #e2ddd2;
-  --border-strong: #cfc8ba;
-  --text: #1c1b18;
-  --text-muted: #666156;
-  --text-soft: #918a7d;
-  --accent: #24574a;
-  --accent-hover: #1b4339;
-  --accent-soft: #e6f0ed;
-  --ok: #1f7a4c;
-  --ok-bg: #eaf6ef;
-  --ok-border: #b8dfc8;
-  --err: #c23b3b;
-  --err-bg: #fdf0f0;
-  --err-border: #efc6c6;
-  --warn: #b4690e;
-  --warn-bg: #fdf5e7;
-  --shadow-sm: 0 1px 2px rgba(28, 27, 24, 0.05);
-  --shadow-md: 0 12px 32px rgba(28, 27, 24, 0.06);
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, "SFMono-Regular", monospace;
+  /* Motion curves from liquid-glass */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Stage & Text */
+  --bg: #eef2f8;
+  --text: #0d1117;
+  --text-muted: #525966;
+  --text-soft: #7b8494;
+
+  /* Liquid Glass Materials (Light) */
+  --glass-bg: rgba(255, 255, 255, 0.56);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-bg-hover: rgba(255, 255, 255, 0.76);
+  --glass-track: rgba(255, 255, 255, 0.44);
+  --glass-lens-bg: rgba(255, 255, 255, 0.88);
+  --glass-lens-travel: rgba(255, 255, 255, 0.54);
+  --glass-border: rgba(255, 255, 255, 0.78);
+  --glass-outline: rgba(15, 23, 42, 0.08);
+  --glass-divider: rgba(15, 23, 42, 0.09);
+  --glass-inset-top: rgba(255, 255, 255, 0.92);
+  --glass-inset-bottom: rgba(15, 23, 42, 0.06);
+  --glass-sheen: rgba(255, 255, 255, 0.85);
+  --glass-rim-light: rgba(255, 255, 255, 0.95);
+
+  /* Shadows matching glass-card.tsx & glass-surface.tsx */
+  --shadow-control: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-card: 0 16.5px 36px rgba(15, 23, 42, 0.075), 0 26.4px 55.9px rgba(15, 23, 42, 0.065);
+  --shadow-dialog: 0 24px 64px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(15, 23, 42, 0.08);
+  --shadow-lens: 0 3px 10px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-lens-travel: 0 10px 26px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+
+  /* Brand & Semantic Tints */
+  --brand: #007aff;
+  --brand-deep: #0062d1;
+  --brand-glow: rgba(0, 122, 255, 0.28);
+  --brand-soft: rgba(0, 122, 255, 0.12);
+  --ring: #3291ff;
+
+  --ok: #15803d;
+  --ok-solid: #22a957;
+  --ok-bg: rgba(34, 169, 87, 0.13);
+  --ok-border: rgba(34, 169, 87, 0.34);
+
+  --err: #d12e3d;
+  --err-bg: rgba(209, 46, 61, 0.11);
+  --err-border: rgba(209, 46, 61, 0.32);
+
+  /* Ambient Orbs (Light) */
+  --orb-1: radial-gradient(circle, rgba(96, 165, 250, 0.42) 0%, rgba(96, 165, 250, 0) 68%);
+  --orb-2: radial-gradient(circle, rgba(52, 211, 153, 0.32) 0%, rgba(52, 211, 153, 0) 68%);
+  --orb-3: radial-gradient(circle, rgba(167, 139, 250, 0.34) 0%, rgba(167, 139, 250, 0) 68%);
+  --grid-line: rgba(15, 23, 42, 0.032);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Cascadia Code", Consolas, monospace;
 }
 
 [data-theme="dark"] {
-  --bg: #141517;
-  --surface: #1c1e22;
-  --surface-subtle: #25282e;
-  --surface-hover: #2e323a;
-  --border: #2c3038;
-  --border-strong: #3e4450;
-  --text: #f1efe9;
-  --text-muted: #a8a49b;
-  --text-soft: #75726b;
-  --accent: #4ca38c;
-  --accent-hover: #5db8a0;
-  --accent-soft: rgba(76, 163, 140, 0.16);
-  --ok: #4ec788;
-  --ok-bg: rgba(78, 199, 136, 0.12);
-  --ok-border: rgba(78, 199, 136, 0.35);
-  --err: #f06d6d;
-  --err-bg: rgba(240, 109, 109, 0.12);
-  --err-border: rgba(240, 109, 109, 0.35);
-  --warn: #e5a246;
-  --warn-bg: rgba(229, 162, 70, 0.14);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.35);
+  --bg: #07090d;
+  --text: #f5f7fa;
+  --text-muted: #a4acb9;
+  --text-soft: #747d8c;
+
+  /* Liquid Glass Materials (Dark — matching glass-card.tsx DARK tokens) */
+  --glass-bg: rgba(32, 36, 44, 0.56);
+  --glass-bg-strong: rgba(36, 40, 50, 0.72);
+  --glass-bg-hover: rgba(48, 54, 66, 0.72);
+  --glass-track: rgba(28, 32, 40, 0.58);
+  --glass-lens-bg: rgba(255, 255, 255, 0.16);
+  --glass-lens-travel: rgba(255, 255, 255, 0.24);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-outline: rgba(0, 0, 0, 0.38);
+  --glass-divider: rgba(255, 255, 255, 0.12);
+  --glass-inset-top: rgba(255, 255, 255, 0.34);
+  --glass-inset-bottom: rgba(0, 0, 0, 0.32);
+  --glass-sheen: rgba(255, 255, 255, 0.22);
+  --glass-rim-light: rgba(255, 255, 255, 0.45);
+
+  --shadow-control: 0 6px 18px rgba(0, 0, 0, 0.34), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 20px 48px rgba(0, 0, 0, 0.46), 0 8px 24px rgba(0, 0, 0, 0.32);
+  --shadow-dialog: 0 28px 80px rgba(0, 0, 0, 0.65), 0 6px 20px rgba(0, 0, 0, 0.4);
+  --shadow-lens: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  --shadow-lens-travel: 0 12px 30px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.48);
+
+  --brand: #2788f5;
+  --brand-deep: #1b6fd6;
+  --brand-glow: rgba(39, 136, 245, 0.38);
+  --brand-soft: rgba(50, 145, 255, 0.18);
+
+  --ok: #5be095;
+  --ok-solid: #30c96f;
+  --ok-bg: rgba(48, 201, 111, 0.16);
+  --ok-border: rgba(91, 224, 149, 0.38);
+
+  --err: #ff6b78;
+  --err-bg: rgba(255, 92, 108, 0.16);
+  --err-border: rgba(255, 107, 120, 0.38);
+
+  /* Ambient Orbs (Dark Aurora) */
+  --orb-1: radial-gradient(circle, rgba(37, 99, 235, 0.34) 0%, rgba(37, 99, 235, 0) 68%);
+  --orb-2: radial-gradient(circle, rgba(20, 184, 166, 0.24) 0%, rgba(20, 184, 166, 0) 68%);
+  --orb-3: radial-gradient(circle, rgba(139, 92, 246, 0.26) 0%, rgba(139, 92, 246, 0) 68%);
+  --grid-line: rgba(255, 255, 255, 0.032);
 }
 
 * {
@@ -67,7 +127,7 @@
 }
 
 html, body {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
@@ -76,7 +136,8 @@ body {
   color: var(--text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  overflow-x: hidden;
+  transition: background-color 0.35s var(--ease-out), color 0.25s var(--ease-out);
 }
 
 .hidden {
@@ -92,6 +153,135 @@ button {
   cursor: pointer;
   border: none;
   background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Ambient Luminous Stage (depth for glass refraction)
+   ========================================================================== */
+
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 35%, transparent 100%);
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(28px);
+  will-change: transform;
+}
+
+.orb-1 {
+  width: 620px;
+  height: 620px;
+  top: -160px;
+  left: -100px;
+  background: var(--orb-1);
+  animation: floatOrb1 22s ease-in-out infinite alternate;
+}
+
+.orb-2 {
+  width: 560px;
+  height: 560px;
+  bottom: -180px;
+  right: -80px;
+  background: var(--orb-2);
+  animation: floatOrb2 26s ease-in-out infinite alternate;
+}
+
+.orb-3 {
+  width: 500px;
+  height: 500px;
+  top: 24%;
+  left: 46%;
+  background: var(--orb-3);
+  animation: floatOrb3 30s ease-in-out infinite alternate;
+}
+
+@keyframes floatOrb1 {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(70px, 45px) scale(1.08); }
+}
+
+@keyframes floatOrb2 {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-65px, -40px) scale(1.1); }
+}
+
+@keyframes floatOrb3 {
+  from { transform: translate(-40px, -20px) scale(0.95); }
+  to { transform: translate(40px, 35px) scale(1.08); }
+}
+
+/* ==========================================================================
+   Pointer-Following Specular Rim Light (hybrid liquid-glass surface)
+   ========================================================================== */
+
+[data-glass-light] {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-glass-light]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--gl-opacity, 0);
+  background: radial-gradient(
+    180px circle at var(--mx, 50%) var(--my, 50%),
+    var(--glass-rim-light),
+    transparent 65%
+  );
+  mix-blend-mode: overlay;
+  transition: opacity 0.25s var(--ease-out);
+  z-index: 1;
+}
+
+[data-glass-light]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    165deg,
+    var(--glass-sheen) 0%,
+    transparent 36%,
+    transparent 76%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  opacity: 0.45;
+  z-index: 1;
+}
+
+[data-glass-light] > * {
+  position: relative;
+  z-index: 2;
 }
 
 kbd {
@@ -99,37 +289,42 @@ kbd {
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  font-weight: 500;
   padding: 2px 6px;
-  border-radius: 5px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(127, 138, 156, 0.14);
+  border: 1px solid var(--glass-divider);
   color: var(--text-muted);
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 kbd.light {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.34);
   color: #ffffff;
 }
 
-/* App Shell */
+/* ==========================================================================
+   App Shell & Header
+   ========================================================================== */
+
 .app-shell {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
-  max-width: 960px;
+  max-width: 980px;
   margin: 0 auto;
   padding: 20px 24px 36px;
   display: flex;
   flex-direction: column;
 }
 
-/* Topbar */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
   padding-bottom: 16px;
 }
@@ -137,14 +332,14 @@ kbd.light {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
 }
 
 .brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--accent);
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: linear-gradient(155deg, #3298ff 0%, #0066e6 100%);
   color: #ffffff;
   font-family: var(--font-mono);
   font-weight: 700;
@@ -153,12 +348,16 @@ kbd.light {
   align-items: center;
   justify-content: center;
   letter-spacing: -0.02em;
+  box-shadow:
+    0 8px 20px var(--brand-glow),
+    inset 0 1px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -1px 2px rgba(0, 42, 110, 0.35);
 }
 
 .brand-text h1 {
-  font-size: 1rem;
+  font-size: 1.02rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
@@ -167,96 +366,314 @@ kbd.light {
   color: var(--text-muted);
 }
 
-/* Mode Switcher */
-.mode-switcher {
+/* ==========================================================================
+   GlassTabs — Sliding Liquid Glass Lens Segmented Control
+   ========================================================================== */
+
+.glass-tabs {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  background: var(--surface-subtle);
-  padding: 4px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
   gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--glass-track);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--shadow-control),
+    inset 0 1px 1px var(--glass-inset-top),
+    inset 0 -1px 1px var(--glass-inset-bottom);
+  user-select: none;
+  touch-action: pan-y;
 }
 
-.mode-btn {
-  padding: 7px 14px;
-  border-radius: 9px;
-  font-size: 0.86rem;
-  font-weight: 500;
+.glass-lens {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 1;
+  background: var(--glass-lens-bg);
+  backdrop-filter: blur(14px) saturate(200%);
+  -webkit-backdrop-filter: blur(14px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    var(--shadow-lens),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.06);
+  transform-origin: center center;
+  will-change: transform, width;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+[data-theme="dark"] .glass-lens {
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    var(--shadow-lens),
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.glass-tabs.is-traveling .glass-lens {
+  background: var(--glass-lens-travel);
+  box-shadow:
+    var(--shadow-lens-travel),
+    inset 0 2px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 3px rgba(0, 122, 255, 0.15);
+}
+
+.mode-btn,
+.tab-btn {
+  position: relative;
+  z-index: 2;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
   color: var(--text-muted);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+  transition: color 0.18s var(--ease-out);
 }
 
-.mode-btn:hover {
+.mode-btn:hover,
+.tab-btn:hover {
   color: var(--text);
 }
 
-.mode-btn.active {
-  background: var(--surface);
+.mode-btn.active,
+.tab-btn.active {
   color: var(--text);
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
 }
 
 .badge {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--err-bg);
   color: var(--err);
-  font-weight: 600;
+  border: 1px solid var(--err-border);
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .badge.zero {
-  background: var(--surface-hover);
+  background: rgba(127, 138, 156, 0.14);
+  border-color: transparent;
   color: var(--text-soft);
 }
 
-/* Topbar Actions */
-.topbar-actions {
-  display: flex;
+/* ==========================================================================
+   GlassButtonGroup — Unified Toolbar Pill
+   ========================================================================== */
+
+.glass-btn-group {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  height: 42px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--shadow-control),
+    inset 0 1px 1px var(--glass-inset-top),
+    inset 0 -1px 1px var(--glass-inset-bottom);
 }
 
-.icon-action-btn {
-  height: 36px;
-  padding: 0 11px;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+.glass-group-item {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
   color: var(--text-muted);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   font-size: 0.84rem;
-  font-weight: 500;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  font-weight: 600;
+  transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out), transform 0.14s var(--ease-out);
 }
 
-.icon-action-btn svg {
-  width: 17px;
-  height: 17px;
+.glass-group-item.icon-only {
+  width: 34px;
+  padding: 0;
 }
 
-.icon-action-btn:hover {
+.glass-group-item:hover {
   color: var(--text);
-  border-color: var(--border-strong);
-  background: var(--surface-subtle);
+  background: rgba(127, 138, 156, 0.14);
 }
 
-/* Subbar */
+.glass-group-item:active {
+  transform: scale(0.94);
+}
+
+.glass-group-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--glass-divider);
+  margin: 0 2px;
+}
+
+/* ==========================================================================
+   Liquid Glass Buttons (Clear / Hybrid Pill + Tinted Primary Pill)
+   ========================================================================== */
+
+.glass-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  font-size: 0.87rem;
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
+  box-shadow:
+    var(--shadow-control),
+    inset 0 1px 1px var(--glass-inset-top),
+    inset 0 -1px 1px var(--glass-inset-bottom);
+  transition:
+    background-color 0.18s var(--ease-out),
+    box-shadow 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out),
+    color 0.18s var(--ease-out);
+  will-change: transform;
+}
+
+.glass-pill-btn:hover {
+  background: var(--glass-bg-hover);
+  box-shadow:
+    0 8px 20px rgba(15, 23, 42, 0.1),
+    inset 0 1.5px 1px var(--glass-inset-top),
+    inset 0 -1px 1px var(--glass-inset-bottom);
+}
+
+.glass-pill-btn.compact {
+  height: 34px;
+  padding: 0 13px;
+  font-size: 0.81rem;
+  gap: 6px;
+}
+
+.glass-pill-btn.ghost-glass {
+  color: var(--text-muted);
+}
+
+.glass-pill-btn.ghost-glass:hover {
+  color: var(--text);
+}
+
+.pill-muted {
+  color: var(--text-soft);
+  font-weight: 500;
+}
+
+/* Tinted Liquid Glass Primary CTA */
+.glass-btn-tinted {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(46, 148, 255, 0.92) 0%, rgba(0, 110, 238, 0.94) 100%);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
+  box-shadow:
+    0 10px 24px var(--brand-glow),
+    0 2px 6px rgba(0, 74, 173, 0.2),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.58),
+    inset 0 -1.5px 2px rgba(0, 48, 128, 0.28);
+  transition: filter 0.18s var(--ease-out), box-shadow 0.2s var(--ease-out);
+  will-change: transform;
+}
+
+.glass-btn-tinted:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    0 14px 30px var(--brand-glow),
+    0 4px 10px rgba(0, 74, 173, 0.24),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.72),
+    inset 0 -1.5px 2px rgba(0, 48, 128, 0.28);
+}
+
+.glass-danger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--err-bg);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--err-border);
+  color: var(--err);
+  font-size: 0.86rem;
+  font-weight: 600;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  transition: background-color 0.16s ease;
+}
+
+.glass-danger-btn:hover {
+  background: rgba(209, 46, 61, 0.18);
+}
+
+/* GlassSwap text blur transition (from glass-button.tsx) */
+@keyframes glassSwapIn {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(2px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.btn-swap-text.swapping {
+  animation: glassSwapIn 240ms var(--ease-out) both;
+}
+
+/* ==========================================================================
+   Subbar — Glass Filters & Floating Stats Capsule
+   ========================================================================== */
+
 .subbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 10px 0 12px;
+  padding: 8px 0 14px;
 }
 
 .filter-group {
@@ -266,88 +683,129 @@ kbd.light {
   flex-wrap: wrap;
 }
 
-.select-wrap select,
-.subtle-pill {
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.select-wrap select:hover,
-.subtle-pill:hover {
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.subtle-pill strong {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.stats-strip {
-  display: flex;
+.glass-select-wrap {
+  display: inline-flex;
   align-items: center;
-  gap: 18px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--shadow-control),
+    inset 0 1px 1px var(--glass-inset-top);
+  transition: background-color 0.16s ease;
+}
+
+.glass-select-wrap:hover {
+  background: var(--glass-bg-hover);
+}
+
+.glass-select-wrap select {
+  height: 100%;
+  border: none;
+  background: transparent;
+  padding: 0 12px;
+  font-size: 0.81rem;
+  font-weight: 500;
+  color: var(--text);
+  outline: none;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .glass-select-wrap select option,
+[data-theme="dark"] .field-select option {
+  background: #1b1f27;
+  color: #f5f7fa;
+}
+
+.stats-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--shadow-control),
+    inset 0 1px 1px var(--glass-inset-top);
 }
 
 .stat-item {
-  display: flex;
+  display: inline-flex;
   align-items: baseline;
   gap: 6px;
 }
 
+.stat-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--glass-divider);
+}
+
 .stat-label {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--text-soft);
 }
 
 .stat-value {
   font-family: var(--font-mono);
-  font-size: 0.86rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 700;
   color: var(--text);
 }
 
 /* Progress Track */
 .progress-track {
   width: 100%;
-  height: 3px;
-  background: var(--surface-subtle);
+  height: 4px;
+  background: var(--glass-track);
   border-radius: 999px;
   overflow: hidden;
   margin-bottom: 24px;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
 .progress-fill {
   height: 100%;
   width: 0%;
-  background: var(--accent);
+  background: linear-gradient(90deg, #3298ff 0%, #007aff 60%, #34d399 100%);
   border-radius: 999px;
-  transition: width 0.3s ease;
+  box-shadow: 0 0 12px var(--brand-glow);
+  transition: width 0.35s var(--ease-out);
 }
 
-/* Main Stage */
+/* ==========================================================================
+   Main Stage & GlassCard (rounded-[28px] floating frosted glass)
+   ========================================================================== */
+
 .stage {
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 8px 0 24px;
+  padding: 4px 0 24px;
 }
 
-.card {
+.glass-card {
   width: 100%;
-  max-width: 680px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  max-width: 690px;
+  border-radius: 28px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--shadow-card),
+    0 0 0 0.5px var(--glass-outline),
+    inset 0 1.5px 1px var(--glass-inset-top),
+    inset 0 -1px 2px var(--glass-inset-bottom);
   padding: 28px 34px 32px;
 }
 
@@ -355,8 +813,8 @@ kbd.light {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 26px;
-  min-height: 24px;
+  margin-bottom: 24px;
+  min-height: 26px;
 }
 
 .meta-left {
@@ -365,23 +823,25 @@ kbd.light {
   gap: 8px;
 }
 
-.tag-pill {
-  font-size: 0.75rem;
+.glass-badge {
+  font-size: 0.74rem;
   font-weight: 600;
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--brand-soft);
+  color: var(--brand);
+  border: 1px solid rgba(0, 122, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .pos-pill {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-style: italic;
-  color: var(--text-soft);
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: var(--surface-subtle);
+  color: var(--text-muted);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(127, 138, 156, 0.12);
 }
 
 .word-stat-hint {
@@ -396,17 +856,17 @@ kbd.light {
   align-items: center;
   text-align: center;
   gap: 18px;
-  min-height: 120px;
+  min-height: 118px;
   justify-content: center;
-  margin-bottom: 28px;
+  margin-bottom: 26px;
 }
 
 .core-meaning {
-  font-size: clamp(1.7rem, 3.8vw, 2.35rem);
+  font-size: clamp(1.75rem, 3.8vw, 2.4rem);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: var(--text);
-  line-height: 1.3;
+  line-height: 1.28;
 }
 
 .audio-block {
@@ -417,54 +877,36 @@ kbd.light {
   flex-wrap: wrap;
 }
 
-.speaker-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 16px;
-  border-radius: 999px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-size: 0.88rem;
-  font-weight: 500;
-  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.speaker-btn:hover {
-  background: var(--surface-hover);
-  border-color: var(--border-strong);
-}
-
-.speaker-btn:active {
-  transform: scale(0.97);
-}
-
 .speaker-btn .speaker-icon {
-  width: 20px;
-  height: 20px;
-  color: var(--accent);
+  color: var(--brand);
+  transition: color 0.18s ease;
 }
 
-/* Prominent Speaker Mode for Audio-Only */
+/* Prominent Speaker Pill in Audio-Only Mode */
 .prompt-area.audio-only .speaker-btn {
-  padding: 16px 28px;
+  height: 54px;
+  padding: 0 28px;
   font-size: 1rem;
-  font-weight: 600;
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--brand-soft);
+  border-color: rgba(0, 122, 255, 0.35);
+  color: var(--brand);
+  box-shadow:
+    0 10px 26px rgba(0, 122, 255, 0.16),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.7);
 }
 
 .prompt-area.audio-only .speaker-btn .speaker-icon {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
 }
 
 .speaker-btn.playing {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: linear-gradient(180deg, rgba(46, 148, 255, 0.92) 0%, rgba(0, 110, 238, 0.94) 100%);
+  border-color: rgba(255, 255, 255, 0.48);
   color: #ffffff;
+  box-shadow:
+    0 12px 28px var(--brand-glow),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.6);
 }
 
 .speaker-btn.playing .speaker-icon {
@@ -472,17 +914,17 @@ kbd.light {
 }
 
 .speaker-btn.playing kbd {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.22);
   border-color: rgba(255, 255, 255, 0.35);
   color: #ffffff;
 }
 
 .speaker-btn.playing .wave-1 {
-  animation: pulseWave 0.7s infinite alternate;
+  animation: pulseWave 0.65s infinite alternate;
 }
 
 .speaker-btn.playing .wave-2 {
-  animation: pulseWave 0.7s 0.2s infinite alternate;
+  animation: pulseWave 0.65s 0.2s infinite alternate;
 }
 
 @keyframes pulseWave {
@@ -490,60 +932,146 @@ kbd.light {
   to { opacity: 1; }
 }
 
-/* Input Section — strictly clean, zero letter hints */
+/* ==========================================================================
+   GlassInput — Frosted Pill Field + Pinch-Off Liquid Clear Droplet
+   ========================================================================== */
+
 .input-section {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.input-wrap {
-  position: relative;
-  border-bottom: 2px solid var(--border-strong);
-  transition: border-color 0.18s ease;
+.glass-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  transition: gap 0.28s var(--ease-spring);
 }
 
-.input-wrap:focus-within {
-  border-bottom-color: var(--accent);
+.glass-input-row.has-value {
+  gap: 10px;
 }
 
-.input-wrap.state-ok {
-  border-bottom-color: var(--ok);
+.glass-input-shell {
+  flex: 1;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1.5px solid var(--glass-border);
+  box-shadow:
+    inset 0 2px 5px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 var(--glass-inset-top),
+    0 4px 16px rgba(15, 23, 42, 0.05);
+  transition:
+    border-color 0.2s var(--ease-out),
+    box-shadow 0.22s var(--ease-out),
+    background-color 0.2s var(--ease-out);
 }
 
-.input-wrap.state-err {
-  border-bottom-color: var(--err);
-  animation: shake 0.3s ease;
+.glass-input-shell:focus-within {
+  background: var(--glass-bg-strong);
+  border-color: rgba(0, 122, 255, 0.55);
+  box-shadow:
+    0 0 0 4px rgba(0, 122, 255, 0.14),
+    0 8px 22px rgba(0, 122, 255, 0.1),
+    inset 0 1px 1px var(--glass-inset-top);
 }
 
-@keyframes shake {
+.glass-input-shell.state-ok {
+  border-color: var(--ok-border);
+  box-shadow:
+    0 0 0 4px var(--ok-bg),
+    inset 0 1px 1px var(--glass-inset-top);
+}
+
+.glass-input-shell.state-err {
+  border-color: var(--err-border);
+  box-shadow:
+    0 0 0 4px var(--err-bg),
+    inset 0 1px 1px var(--glass-inset-top);
+  animation: liquidShake 0.26s ease-in-out;
+}
+
+@keyframes liquidShake {
   0%, 100% { transform: translateX(0); }
-  22% { transform: translateX(-6px); }
-  45% { transform: translateX(6px); }
-  70% { transform: translateX(-4px); }
-  88% { transform: translateX(4px); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
 }
 
 .word-input {
   width: 100%;
+  height: 58px;
   border: none;
   outline: none;
   background: transparent;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: clamp(1.5rem, 3.4vw, 2.05rem);
+  font-size: clamp(1.38rem, 3.2vw, 1.85rem);
   font-weight: 600;
   letter-spacing: 0.03em;
-  padding: 12px 8px;
+  padding: 0 22px;
   color: var(--text);
+}
+
+.word-input:focus-visible {
+  outline: none;
 }
 
 .word-input::placeholder {
   font-family: var(--font-sans);
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   font-weight: 400;
   letter-spacing: 0;
   color: var(--text-soft);
+}
+
+/* Pinch-Off Liquid Glass Clear Droplet (from glass-input.tsx!) */
+.clear-droplet {
+  width: 0;
+  min-width: 0;
+  height: 46px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.45);
+  filter: blur(4px);
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  color: var(--text-muted);
+  box-shadow:
+    var(--shadow-control),
+    inset 0 1px 1px var(--glass-inset-top);
+  transition:
+    width 0.3s var(--ease-spring),
+    min-width 0.3s var(--ease-spring),
+    opacity 0.22s var(--ease-out),
+    transform 0.3s var(--ease-spring),
+    filter 0.22s var(--ease-out),
+    color 0.15s ease;
+}
+
+.glass-input-row.has-value .clear-droplet {
+  width: 46px;
+  min-width: 46px;
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+.clear-droplet:hover {
+  color: var(--text);
+  background: var(--glass-bg-hover);
 }
 
 .action-row {
@@ -551,7 +1079,7 @@ kbd.light {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .action-row-right {
@@ -560,91 +1088,36 @@ kbd.light {
   gap: 10px;
 }
 
-.primary-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 0.9rem;
-  font-weight: 600;
-  transition: background-color 0.15s ease, transform 0.1s ease;
+/* ==========================================================================
+   Feedback Panel (Frosted Semantic Glass + Two-Row Aligned Diff)
+   ========================================================================== */
+
+@keyframes feedbackRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
 }
 
-.primary-btn:hover {
-  background: var(--accent-hover);
-}
-
-.primary-btn:active {
-  transform: scale(0.98);
-}
-
-.secondary-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-size: 0.88rem;
-  font-weight: 600;
-  transition: background-color 0.15s ease;
-}
-
-.secondary-btn:hover {
-  background: var(--surface-hover);
-}
-
-.ghost-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 12px;
-  border-radius: 9px;
-  color: var(--text-muted);
-  font-size: 0.86rem;
-  font-weight: 500;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.ghost-btn:hover {
-  background: var(--surface-subtle);
-  color: var(--text);
-}
-
-.danger-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 9px 15px;
-  border-radius: 10px;
-  background: var(--err-bg);
-  border: 1px solid var(--err-border);
-  color: var(--err);
-  font-size: 0.86rem;
-  font-weight: 600;
-}
-
-.danger-btn:hover {
-  filter: brightness(0.96);
-}
-
-/* Feedback Panel */
 .feedback-panel {
-  margin-top: 24px;
-  padding: 18px 20px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--surface-subtle);
+  margin-top: 22px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55);
   display: flex;
   flex-direction: column;
   gap: 10px;
+  animation: feedbackRise 260ms var(--ease-out) both;
 }
 
 .feedback-panel.ok {
@@ -667,8 +1140,7 @@ kbd.light {
 .feedback-status {
   font-size: 0.82rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 .feedback-panel.ok .feedback-status {
@@ -707,13 +1179,13 @@ kbd.light {
   color: var(--text-muted);
 }
 
-/* Diff Box */
+/* Two-row aligned diff (NO strikethrough!) */
 .diff-box {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding-top: 10px;
-  border-top: 1px dashed var(--border-strong);
+  border-top: 1px dashed var(--glass-divider);
 }
 
 .diff-header {
@@ -803,7 +1275,7 @@ kbd.light {
   min-width: 24px;
   height: 26px;
   padding: 0 4px;
-  border-radius: 5px;
+  border-radius: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -821,11 +1293,12 @@ kbd.light {
 .diff-cell.wrong {
   background: var(--err);
   color: #ffffff;
+  box-shadow: 0 2px 6px rgba(209, 46, 61, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .diff-cell.missing-slot {
   border: 1px dashed var(--err-border);
-  background: rgba(194, 59, 59, 0.06);
+  background: rgba(209, 46, 61, 0.06);
   color: var(--err);
   font-size: 0.8rem;
 }
@@ -865,16 +1338,18 @@ kbd.light {
 }
 
 .empty-icon {
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
   color: var(--ok);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 1.5rem;
   font-weight: 700;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
 }
 
 .empty-card p {
@@ -886,12 +1361,17 @@ kbd.light {
 /* Shortcut Bar */
 .shortcut-bar {
   margin-top: 22px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 16px;
   flex-wrap: wrap;
-  font-size: 0.78rem;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: var(--glass-track);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  font-size: 0.76rem;
   color: var(--text-soft);
 }
 
@@ -901,12 +1381,29 @@ kbd.light {
   gap: 5px;
 }
 
-/* Modals */
+/* ==========================================================================
+   GlassDialog — Modals & Frosted Panes
+   ========================================================================== */
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(18, 18, 16, 0.52);
-  backdrop-filter: blur(4px);
+  background: rgba(10, 14, 22, 0.36);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -914,29 +1411,35 @@ kbd.light {
   z-index: 100;
 }
 
-.modal {
+.glass-dialog {
   width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  border-radius: 28px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(36px) saturate(190%);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--shadow-dialog),
+    inset 0 1.5px 1px var(--glass-inset-top),
+    inset 0 -1px 2px var(--glass-inset-bottom);
   max-height: 86vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  animation: dialogIn 280ms var(--ease-out) both;
 }
 
 .modal-lg {
-  max-width: 780px;
+  max-width: 790px;
 }
 
 .modal-sm {
-  max-width: 500px;
+  max-width: 510px;
 }
 
 .modal-header {
-  padding: 20px 24px 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 22px 26px 16px;
+  border-bottom: 1px solid var(--glass-divider);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -944,8 +1447,9 @@ kbd.light {
 }
 
 .modal-header h2 {
-  font-size: 1.1rem;
+  font-size: 1.12rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .modal-sub {
@@ -954,48 +1458,39 @@ kbd.light {
   margin-top: 3px;
 }
 
-.close-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  font-size: 1.4rem;
+.glass-icon-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  font-size: 1.35rem;
   line-height: 1;
   color: var(--text-muted);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 1px var(--glass-inset-top);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
-.close-btn:hover {
-  background: var(--surface-subtle);
+.glass-icon-close:hover {
   color: var(--text);
+  background: var(--glass-bg-hover);
 }
 
-.modal-tabs {
-  display: flex;
-  gap: 4px;
-  padding: 10px 24px 0;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+.modal-tabs-wrap {
+  padding: 14px 26px 4px;
 }
 
-.tab-btn {
-  padding: 9px 14px;
-  font-size: 0.86rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-}
-
-.tab-btn.active {
-  color: var(--accent);
-  font-weight: 600;
-  border-bottom-color: var(--accent);
+.compact-tabs .tab-btn {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 0.83rem;
 }
 
 .tab-pane {
-  padding: 18px 24px 24px;
+  padding: 16px 26px 26px;
   overflow-y: auto;
   flex: 1;
 }
@@ -1011,32 +1506,40 @@ kbd.light {
 .field-input,
 .field-select,
 .field-textarea {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 9px 12px;
-  font-size: 0.88rem;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 9px 14px;
+  font-size: 0.87rem;
   color: var(--text);
   outline: none;
-  transition: border-color 0.15s ease;
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .field-input:focus,
 .field-select:focus,
 .field-textarea:focus {
-  border-color: var(--accent);
+  border-color: rgba(0, 122, 255, 0.55);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.14);
 }
 
 .word-list-toolbar .field-input {
   flex: 1;
   min-width: 220px;
+  border-radius: 999px;
+}
+
+.word-list-toolbar .field-select {
+  border-radius: 999px;
 }
 
 .word-table-wrap {
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  background: var(--glass-track);
   overflow: hidden;
-  max-height: 46vh;
+  max-height: 45vh;
   overflow-y: auto;
 }
 
@@ -1049,18 +1552,19 @@ kbd.light {
 .word-table th {
   position: sticky;
   top: 0;
-  background: var(--surface-subtle);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(12px);
   text-align: left;
-  padding: 10px 12px;
-  font-size: 0.78rem;
+  padding: 10px 14px;
+  font-size: 0.76rem;
   color: var(--text-muted);
   font-weight: 600;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--glass-divider);
 }
 
 .word-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--glass-divider);
   vertical-align: middle;
 }
 
@@ -1074,17 +1578,17 @@ kbd.light {
 }
 
 .td-tag {
-  font-size: 0.74rem;
-  padding: 2px 8px;
+  font-size: 0.73rem;
+  padding: 2px 9px;
   border-radius: 999px;
-  background: var(--surface-subtle);
+  background: rgba(127, 138, 156, 0.14);
   color: var(--text-muted);
   display: inline-block;
 }
 
 .td-tag.custom {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
 .td-actions {
@@ -1093,20 +1597,24 @@ kbd.light {
 }
 
 .mini-btn {
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 0.76rem;
-  background: var(--surface-subtle);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   color: var(--text-muted);
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 .mini-btn:hover {
-  background: var(--surface-hover);
+  background: var(--glass-bg-hover);
   color: var(--text);
 }
 
 .mini-btn.del:hover {
   background: var(--err-bg);
+  border-color: var(--err-border);
   color: var(--err);
 }
 
@@ -1134,9 +1642,9 @@ kbd.light {
 .field-group code {
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--surface-subtle);
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(127, 138, 156, 0.14);
   color: var(--text);
 }
 
@@ -1161,7 +1669,7 @@ kbd.light {
 .status-msg {
   font-size: 0.84rem;
   color: var(--ok);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* Backup Cards */
@@ -1172,19 +1680,19 @@ kbd.light {
 }
 
 .backup-card {
-  padding: 16px 18px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--bg);
+  padding: 16px 20px;
+  border-radius: 18px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-track);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 9px;
 }
 
 .backup-card h3 {
   font-size: 0.94rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .backup-card p {
@@ -1200,9 +1708,12 @@ kbd.light {
   cursor: pointer;
 }
 
-/* Settings List */
+/* ==========================================================================
+   Settings & Liquid Glass Switch (Apple iOS 26 style)
+   ========================================================================== */
+
 .settings-list {
-  padding: 12px 24px 24px;
+  padding: 14px 26px 26px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1214,8 +1725,8 @@ kbd.light {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--glass-divider);
 }
 
 .setting-row:last-child {
@@ -1234,36 +1745,125 @@ kbd.light {
   margin-top: 2px;
 }
 
-.toggle-row input[type="checkbox"] {
-  width: 19px;
-  height: 19px;
-  accent-color: var(--accent);
+.glass-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
   cursor: pointer;
 }
 
-/* Toast */
-.toast {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: var(--text);
-  color: var(--bg);
-  font-size: 0.84rem;
-  font-weight: 500;
-  box-shadow: var(--shadow-md);
-  z-index: 200;
+.glass-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
 }
 
-@media (max-width: 640px) {
+.glass-switch-track {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(120, 130, 148, 0.26);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.14);
+  transition: background-color 0.28s var(--ease-out), border-color 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out);
+}
+
+.glass-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  box-shadow:
+    0 3px 8px rgba(15, 23, 42, 0.24),
+    0 1px 2px rgba(15, 23, 42, 0.12),
+    inset 0 1px 1px #ffffff;
+  transition:
+    transform 0.32s var(--ease-spring),
+    width 0.18s var(--ease-out),
+    background 0.2s ease;
+}
+
+/* Liquid droplet stretch when pressed */
+.glass-switch:active .glass-switch-thumb {
+  width: 30px;
+}
+
+.glass-switch input:checked + .glass-switch-track {
+  background: linear-gradient(180deg, #38d97c 0%, #24b863 100%);
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow:
+    0 4px 14px rgba(36, 184, 99, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.glass-switch input:checked + .glass-switch-track .glass-switch-thumb {
+  transform: translateX(22px);
+}
+
+.glass-switch:active input:checked + .glass-switch-track .glass-switch-thumb {
+  transform: translateX(16px);
+}
+
+.glass-switch input:focus-visible + .glass-switch-track {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Floating GlassToast
+   ========================================================================== */
+
+@keyframes toastArrive {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.92);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.glass-toast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow:
+    var(--shadow-dialog),
+    inset 0 1px 1px var(--glass-inset-top);
+  z-index: 200;
+  animation: toastArrive 280ms var(--ease-out) both;
+}
+
+/* ==========================================================================
+   Responsive & Reduced Motion
+   ========================================================================== */
+
+@media (max-width: 680px) {
   .app-shell {
     padding: 14px 14px 28px;
   }
-  .card {
+  .glass-card {
     padding: 22px 18px 24px;
+    border-radius: 24px;
   }
   .mode-switcher {
     width: 100%;
@@ -1271,65 +1871,89 @@ kbd.light {
   }
   .mode-btn {
     flex: 1;
-    justify-content: center;
-    padding: 7px 6px;
+    padding: 0 8px;
     font-size: 0.8rem;
+  }
+  .stats-capsule {
+    width: 100%;
+    justify-content: space-between;
   }
   .form-row-inline {
     grid-template-columns: 1fr;
-  }
-  .stats-strip {
-    gap: 12px;
   }
   .shortcut-bar {
     display: none;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .orb {
+    animation: none;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
   </style>
 </head>
 <body>
+  <!-- Ambient Luminous Backdrop (gives Liquid Glass real depth & colour to refract) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <div class="ambient-grid"></div>
+  </div>
+
   <div class="app-shell">
     <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">PT</span>
+        <span class="brand-mark glass-tinted-accent" aria-hidden="true">PT</span>
         <div class="brand-text">
           <h1>PTE Recall Type</h1>
           <p class="brand-sub">无字母提示 · 整词联想拼写</p>
         </div>
       </div>
 
-      <nav class="mode-switcher" role="tablist" aria-label="练习模式">
+      <!-- GlassTabs: Sliding Liquid-Glass Lens Mode Switcher -->
+      <nav class="glass-tabs mode-switcher" id="mode-switcher" role="tablist" aria-label="练习模式" data-glass-tabs>
+        <span class="glass-lens" aria-hidden="true"></span>
         <button class="mode-btn active" data-mode="meaning" role="tab" aria-selected="true" title="仅显示浓缩核心释义">
-          纯意思
+          <span>纯意思</span>
         </button>
         <button class="mode-btn" data-mode="audio" role="tab" aria-selected="false" title="隐藏释义，听音拼写（模拟 WFD）">
-          纯音频
+          <span>纯音频</span>
         </button>
         <button class="mode-btn" data-mode="both" role="tab" aria-selected="false" title="同时提供核心释义与音频提示">
-          双提示
+          <span>双提示</span>
         </button>
         <button class="mode-btn" data-mode="mistakes" role="tab" aria-selected="false" title="专注攻克拼错与跳过的词汇">
-          错词本 <span class="badge" id="mistake-badge">0</span>
+          <span>错词本</span>
+          <span class="badge" id="mistake-badge">0</span>
         </button>
       </nav>
 
-      <div class="topbar-actions">
-        <button class="icon-action-btn" id="open-wordbook-btn" title="词库管理与自定义词汇 (Ctrl+K)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <!-- GlassButtonGroup: Unified Liquid Glass Toolbar -->
+      <div class="glass-btn-group topbar-actions" role="toolbar" aria-label="工具栏" data-glass-light>
+        <button class="glass-group-item" id="open-wordbook-btn" title="词库管理与自定义词汇 (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
           </svg>
           <span>词库</span>
         </button>
-        <button class="icon-action-btn" id="open-settings-btn" title="语音与练习设置">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <span class="glass-group-divider" aria-hidden="true"></span>
+        <button class="glass-group-item icon-only" id="open-settings-btn" title="语音与练习设置" aria-label="设置">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
         </button>
-        <button class="icon-action-btn" id="theme-toggle-btn" title="切换浅色/深色主题" aria-label="切换主题">
-          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <span class="glass-group-divider" aria-hidden="true"></span>
+        <button class="glass-group-item icon-only" id="theme-toggle-btn" title="切换浅色/深色主题" aria-label="切换主题">
+          <svg id="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
             <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -1340,46 +1964,50 @@ kbd.light {
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
           </svg>
-          <svg id="theme-icon-moon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg id="theme-icon-moon" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
       </div>
     </header>
 
-    <!-- Subbar: Filter & Stats -->
+    <!-- Subbar: Glass Controls & Stats Capsule -->
     <section class="subbar" aria-label="筛选与统计">
       <div class="filter-group">
-        <label class="select-wrap" title="筛选练习词库">
+        <label class="glass-select-wrap" data-glass-light title="筛选练习词库">
           <select id="tag-filter" aria-label="按标签筛选词库">
             <option value="all">全部词库</option>
           </select>
         </label>
-        <label class="select-wrap" title="出题顺序">
+        <label class="glass-select-wrap" data-glass-light title="出题顺序">
           <select id="order-select" aria-label="出题顺序">
             <option value="shuffle">随机乱序</option>
             <option value="mistakes-first">错词优先</option>
             <option value="sequential">按顺序</option>
           </select>
         </label>
-        <button class="subtle-pill" id="accent-quick-btn" title="点击快速切换发音口音（AU / UK / US）">
-          口音：<strong id="accent-quick-label">英音 UK</strong>
+        <button class="glass-pill-btn compact" id="accent-quick-btn" data-glass-light data-glass-pull title="点击快速切换发音口音（AU / UK / US）">
+          <span class="pill-muted">口音</span>
+          <strong id="accent-quick-label">英音 UK</strong>
         </button>
       </div>
 
-      <div class="stats-strip">
+      <div class="stats-capsule" data-glass-light>
         <div class="stat-item" title="当前进度">
           <span class="stat-label">进度</span>
           <span class="stat-value" id="stat-progress">0 / 0</span>
         </div>
+        <span class="stat-sep" aria-hidden="true"></span>
         <div class="stat-item" title="本次练习正确率">
           <span class="stat-label">正确率</span>
           <span class="stat-value" id="stat-accuracy">—</span>
         </div>
+        <span class="stat-sep" aria-hidden="true"></span>
         <div class="stat-item" title="当前连对">
           <span class="stat-label">连对</span>
           <span class="stat-value" id="stat-streak">0</span>
         </div>
+        <span class="stat-sep" aria-hidden="true"></span>
         <div class="stat-item" title="今日累计练习词数">
           <span class="stat-label">今日</span>
           <span class="stat-value" id="stat-today">0</span>
@@ -1387,7 +2015,7 @@ kbd.light {
       </div>
     </section>
 
-    <!-- Progress Bar -->
+    <!-- Liquid Glass Progress Track -->
     <div class="progress-track" aria-hidden="true">
       <div class="progress-fill" id="progress-fill"></div>
     </div>
@@ -1395,18 +2023,18 @@ kbd.light {
     <!-- Main Practice Stage -->
     <main class="stage" id="practice-stage">
       <!-- Empty State (e.g., empty mistake list) -->
-      <div class="card empty-card hidden" id="empty-state">
+      <div class="glass-card empty-card hidden" id="empty-state" data-glass-light>
         <div class="empty-icon" aria-hidden="true">✓</div>
         <h2 id="empty-title">错词本已清空</h2>
         <p id="empty-desc">当前没有待攻克的错词，切换其他模式继续刷词吧。</p>
-        <button class="primary-btn" id="empty-action-btn">回到纯意思模式</button>
+        <button class="glass-btn-tinted" id="empty-action-btn" data-glass-light data-glass-pull>回到纯意思模式</button>
       </div>
 
-      <!-- Active Practice Card -->
-      <article class="card practice-card" id="practice-card">
+      <!-- Active Practice Card (GlassCard) -->
+      <article class="glass-card practice-card" id="practice-card" data-glass-light>
         <div class="card-meta">
           <div class="meta-left">
-            <span class="tag-pill" id="card-tag">WFD高频</span>
+            <span class="glass-badge tag-pill" id="card-tag">WFD高频</span>
             <span class="pos-pill" id="card-pos">n.</span>
           </div>
           <div class="meta-right">
@@ -1416,15 +2044,14 @@ kbd.light {
 
         <!-- Prompt Area: Meaning & Audio -->
         <div class="prompt-area" id="prompt-area">
-          <!-- Meaning block (visible in meaning / both / revealed) -->
           <div class="meaning-block" id="meaning-block">
             <p class="core-meaning" id="core-meaning">加载中...</p>
           </div>
 
-          <!-- Audio control (prominent in audio mode, compact speaker button in others) -->
+          <!-- Audio control (Liquid Glass Speaker Pill) -->
           <div class="audio-block" id="audio-block">
-            <button class="speaker-btn" id="speaker-btn" type="button" aria-label="播放单词发音" title="播放发音 (Tab)">
-              <svg class="speaker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <button class="glass-pill-btn speaker-btn" id="speaker-btn" type="button" data-glass-light data-glass-pull aria-label="播放单词发音" title="播放发音 (Tab)">
+              <svg class="speaker-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                 <path class="wave wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
                 <path class="wave wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
@@ -1432,36 +2059,55 @@ kbd.light {
               <span class="speaker-label" id="speaker-label">点击听音</span>
               <kbd class="kbd-hint">Tab</kbd>
             </button>
-            <button class="ghost-btn hidden" id="peek-meaning-btn" type="button" title="在纯音频模式下临时查看核心释义">
+            <button class="glass-pill-btn compact hidden" id="peek-meaning-btn" type="button" data-glass-light data-glass-pull title="在纯音频模式下临时查看核心释义">
               看核心释义
             </button>
           </div>
         </div>
 
-        <!-- Freeform Whole-Word Input (STRICTLY NO letter blanks / no length hint!) -->
+        <!-- GlassInput: Liquid Glass Pill Input with Pinch-Off Clear Droplet (STRICTLY ZERO letter hints!) -->
         <div class="input-section">
-          <div class="input-wrap" id="input-wrap">
-            <input
-              type="text"
-              id="word-input"
-              class="word-input"
-              placeholder="凭记忆完整拼出单词，按 Enter 确认"
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="off"
-              spellcheck="false"
-              inputmode="latin"
-              aria-label="拼写输入框"
-            />
+          <div class="glass-input-row" id="input-row">
+            <div class="glass-input-shell" id="input-wrap" data-glass-light>
+              <input
+                type="text"
+                id="word-input"
+                class="word-input"
+                placeholder="凭记忆完整拼出单词，按 Enter 确认"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                inputmode="latin"
+                aria-label="拼写输入框"
+              />
+            </div>
+            <button
+              type="button"
+              id="clear-droplet-btn"
+              class="clear-droplet"
+              data-glass-light
+              data-glass-pull
+              aria-label="清空输入"
+              title="清空输入"
+              tabindex="-1"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
           </div>
 
           <div class="action-row">
-            <button class="ghost-btn" id="reveal-btn" type="button" title="不会拼？直接看答案并记入错词本 (Esc)">
-              不会 / 看答案 <kbd class="kbd-hint">Esc</kbd>
+            <button class="glass-pill-btn ghost-glass" id="reveal-btn" type="button" data-glass-light data-glass-pull title="不会拼？直接看答案并记入错词本 (Esc)">
+              <span>不会 / 看答案</span>
+              <kbd class="kbd-hint">Esc</kbd>
             </button>
             <div class="action-row-right">
-              <button class="primary-btn" id="submit-btn" type="button">
-                检查拼写 <kbd class="kbd-hint light">Enter</kbd>
+              <button class="glass-btn-tinted" id="submit-btn" type="button" data-glass-light data-glass-pull>
+                <span class="btn-swap-text" id="submit-btn-text">检查拼写</span>
+                <kbd class="kbd-hint light">Enter</kbd>
               </button>
             </div>
           </div>
@@ -1479,7 +2125,7 @@ kbd.light {
             <div class="feedback-meaning-inline" id="feedback-meaning"></div>
           </div>
 
-          <!-- Character-level diff (shown only when user submitted a wrong spelling) -->
+          <!-- Two-row aligned character diff (No strikethrough!) -->
           <div class="diff-box hidden" id="diff-box">
             <div class="diff-header">
               <span class="diff-label">拼写对比</span>
@@ -1504,7 +2150,7 @@ kbd.light {
         </div>
       </article>
 
-      <!-- Minimal Keyboard Shortcuts Footer -->
+      <!-- Minimal Floating Shortcut Strip -->
       <div class="shortcut-bar" aria-label="快捷键提示">
         <span><kbd>Enter</kbd> 检查 / 下一词</span>
         <span><kbd>Tab</kbd> 播放音频</span>
@@ -1514,21 +2160,30 @@ kbd.light {
     </main>
   </div>
 
-  <!-- Wordbook Manager Modal -->
+  <!-- Wordbook Manager GlassDialog -->
   <div class="modal-backdrop hidden" id="wordbook-modal" role="dialog" aria-modal="true" aria-labelledby="wordbook-title">
-    <div class="modal modal-lg">
+    <div class="glass-dialog modal-lg">
       <div class="modal-header">
         <div>
           <h2 id="wordbook-title">词库管理</h2>
-          <p class="modal-sub">维护你自己的 PTE 核心词库，所有数据自动保存在浏览器本地，支持随时导出 JSON 备份。</p>
+          <p class="modal-sub">维护你自己的 PTE 核心词库，自动保存在本地并支持随时导出 JSON 备份。</p>
         </div>
-        <button class="close-btn" data-close-modal="wordbook-modal" aria-label="关闭">&times;</button>
+        <button class="glass-icon-close" data-close-modal="wordbook-modal" data-glass-light data-glass-pull aria-label="关闭">&times;</button>
       </div>
 
-      <div class="modal-tabs">
-        <button class="tab-btn active" data-wtab="list">词汇列表 (<span id="total-word-count">0</span>)</button>
-        <button class="tab-btn" data-wtab="add">批量添加词汇</button>
-        <button class="tab-btn" data-wtab="backup">导入 / 导出备份</button>
+      <div class="modal-tabs-wrap">
+        <div class="glass-tabs compact-tabs" id="wordbook-tabs" role="tablist" data-glass-tabs>
+          <span class="glass-lens" aria-hidden="true"></span>
+          <button class="tab-btn active" data-wtab="list" role="tab" aria-selected="true">
+            <span>词汇列表 (<span id="total-word-count">0</span>)</span>
+          </button>
+          <button class="tab-btn" data-wtab="add" role="tab" aria-selected="false">
+            <span>批量添加词汇</span>
+          </button>
+          <button class="tab-btn" data-wtab="backup" role="tab" aria-selected="false">
+            <span>导入 / 导出备份</span>
+          </button>
+        </div>
       </div>
 
       <!-- Tab 1: Word List -->
@@ -1584,7 +2239,7 @@ kbd.light {
           <p class="helper-text">支持用 <code>|</code>、Tab、中文/英文逗号分隔；已存在的相同单词会自动更新释义与备注。</p>
           <div class="modal-footer-inline">
             <span class="status-msg" id="batch-add-status"></span>
-            <button class="primary-btn" id="batch-add-btn" type="button">添加到我的词库</button>
+            <button class="glass-btn-tinted" id="batch-add-btn" type="button" data-glass-light data-glass-pull>添加到我的词库</button>
           </div>
         </div>
       </div>
@@ -1595,12 +2250,12 @@ kbd.light {
           <div class="backup-card">
             <h3>导出词库与练习记录</h3>
             <p>将自定义词汇、错词本与练习统计打包为 JSON 文件，可上传至 GitHub 仓库做云端备份。</p>
-            <button class="primary-btn" id="export-json-btn" type="button">导出 JSON 备份</button>
+            <button class="glass-btn-tinted" id="export-json-btn" type="button" data-glass-light data-glass-pull>导出 JSON 备份</button>
           </div>
           <div class="backup-card">
             <h3>导入 JSON 备份</h3>
             <p>从本地 JSON 备份文件恢复你的自定义词库与学习进度（合并去重，不丢失已有词汇）。</p>
-            <label class="secondary-btn file-btn">
+            <label class="glass-pill-btn file-btn" data-glass-light data-glass-pull>
               选择 JSON 文件导入
               <input type="file" id="import-json-input" accept=".json,application/json" hidden />
             </label>
@@ -1608,7 +2263,7 @@ kbd.light {
           <div class="backup-card danger-card">
             <h3>重置学习统计</h3>
             <p>清空正确率、今日进度与错词本记录，但保留你手动添加的自定义词汇。</p>
-            <button class="danger-btn" id="reset-stats-btn" type="button">仅重置统计与错词</button>
+            <button class="glass-danger-btn" id="reset-stats-btn" type="button" data-glass-light data-glass-pull>仅重置统计与错词</button>
           </div>
         </div>
         <p class="status-msg" id="backup-status"></p>
@@ -1616,12 +2271,12 @@ kbd.light {
     </div>
   </div>
 
-  <!-- Settings Modal -->
+  <!-- Settings GlassDialog -->
   <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-    <div class="modal modal-sm">
+    <div class="glass-dialog modal-sm">
       <div class="modal-header">
         <h2 id="settings-title">语音与练习设置</h2>
-        <button class="close-btn" data-close-modal="settings-modal" aria-label="关闭">&times;</button>
+        <button class="glass-icon-close" data-close-modal="settings-modal" data-glass-light data-glass-pull aria-label="关闭">&times;</button>
       </div>
 
       <div class="settings-list">
@@ -1665,7 +2320,10 @@ kbd.light {
             <div class="setting-title">拼对后自动进入下一词</div>
             <div class="setting-desc">开启后答对停顿 0.85 秒自动切题，无需多按一次 Enter</div>
           </div>
-          <input type="checkbox" id="setting-auto-next" />
+          <span class="glass-switch">
+            <input type="checkbox" id="setting-auto-next" />
+            <span class="glass-switch-track"><span class="glass-switch-thumb"></span></span>
+          </span>
         </label>
 
         <label class="setting-row toggle-row">
@@ -1673,7 +2331,10 @@ kbd.light {
             <div class="setting-title">答对时朗读确认</div>
             <div class="setting-desc">提交正确后播放一次发音，加强音形绑定</div>
           </div>
-          <input type="checkbox" id="setting-play-on-correct" />
+          <span class="glass-switch">
+            <input type="checkbox" id="setting-play-on-correct" />
+            <span class="glass-switch-track"><span class="glass-switch-thumb"></span></span>
+          </span>
         </label>
 
         <label class="setting-row toggle-row">
@@ -1681,7 +2342,10 @@ kbd.light {
             <div class="setting-title">拼错后强制重打一遍</div>
             <div class="setting-desc">关闭后拼错可按 Enter 直接过题；开启有助于形成肌肉记忆</div>
           </div>
-          <input type="checkbox" id="setting-require-retype" />
+          <span class="glass-switch">
+            <input type="checkbox" id="setting-require-retype" />
+            <span class="glass-switch-track"><span class="glass-switch-thumb"></span></span>
+          </span>
         </label>
 
         <label class="setting-row toggle-row">
@@ -1689,14 +2353,17 @@ kbd.light {
             <div class="setting-title">显示词性标签（n. / v. / adj.）</div>
             <div class="setting-desc">在核心释义旁展示简短词性提示</div>
           </div>
-          <input type="checkbox" id="setting-show-pos" />
+          <span class="glass-switch">
+            <input type="checkbox" id="setting-show-pos" />
+            <span class="glass-switch-track"><span class="glass-switch-thumb"></span></span>
+          </span>
         </label>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+  <!-- Floating GlassToast -->
+  <div class="glass-toast hidden" id="toast" role="status" aria-live="polite"></div>
 
   <script>
 /**
@@ -2292,10 +2959,13 @@ window.BUILTIN_PTE_WORDS = [
     speakerLabel: $("speaker-label"),
     peekMeaningBtn: $("peek-meaning-btn"),
 
+    inputRow: $("input-row"),
     inputWrap: $("input-wrap"),
     wordInput: $("word-input"),
+    clearDropletBtn: $("clear-droplet-btn"),
     revealBtn: $("reveal-btn"),
     submitBtn: $("submit-btn"),
+    submitBtnText: $("submit-btn-text"),
 
     feedbackPanel: $("feedback-panel"),
     feedbackStatus: $("feedback-status"),
@@ -2747,8 +3417,9 @@ window.BUILTIN_PTE_WORDS = [
     }
 
     // Reset input & feedback
-    els.inputWrap.className = "input-wrap";
+    els.inputWrap.className = "glass-input-shell";
     els.wordInput.value = "";
+    syncClearDroplet();
     els.wordInput.disabled = false;
     els.wordInput.placeholder =
       mode === "audio"
@@ -2761,7 +3432,7 @@ window.BUILTIN_PTE_WORDS = [
     els.reinforceTip.classList.add("hidden");
 
     els.revealBtn.classList.remove("hidden");
-    els.submitBtn.innerHTML = '检查拼写 <kbd class="kbd-hint light">Enter</kbd>';
+    setSubmitLabel("检查拼写", false);
 
     updateStatsUI();
 
@@ -2847,16 +3518,16 @@ window.BUILTIN_PTE_WORDS = [
     if (cardPhase === "needs_retype") {
       if (normalizedAttempt === normalizedTarget) {
         cardPhase = "correct";
-        els.inputWrap.className = "input-wrap state-ok";
+        els.inputWrap.className = "glass-input-shell state-ok";
         showFeedback({ isCorrect: true, isRetypeSuccess: true });
-        els.submitBtn.innerHTML = '下一个词 <kbd class="kbd-hint light">Enter</kbd>';
+        setSubmitLabel("下一个词", true);
         els.revealBtn.classList.add("hidden");
         if (state.settings.playOnCorrect) playWordAudio(currentWord.word);
         if (state.settings.autoNext) {
           autoNextTimer = setTimeout(goToNextWord, 850);
         }
       } else {
-        els.inputWrap.className = "input-wrap state-err";
+        els.inputWrap.className = "glass-input-shell state-err";
         renderDiff(rawAttempt, currentWord.word);
         els.diffBox.classList.remove("hidden");
         els.wordInput.select();
@@ -2881,9 +3552,9 @@ window.BUILTIN_PTE_WORDS = [
       saveState();
 
       cardPhase = "correct";
-      els.inputWrap.className = "input-wrap state-ok";
+      els.inputWrap.className = "glass-input-shell state-ok";
       showFeedback({ isCorrect: true });
-      els.submitBtn.innerHTML = '下一个词 <kbd class="kbd-hint light">Enter</kbd>';
+      setSubmitLabel("下一个词", true);
       els.revealBtn.classList.add("hidden");
       updateStatsUI();
 
@@ -2900,7 +3571,7 @@ window.BUILTIN_PTE_WORDS = [
       st.inMistakes = true;
       saveState();
 
-      els.inputWrap.className = "input-wrap state-err";
+      els.inputWrap.className = "glass-input-shell state-err";
       showFeedback({ isCorrect: false, userAttempt: rawAttempt, isReveal: false });
       playWordAudio(currentWord.word);
       updateStatsUI();
@@ -2908,13 +3579,14 @@ window.BUILTIN_PTE_WORDS = [
       if (state.settings.requireRetype) {
         cardPhase = "needs_retype";
         els.wordInput.value = "";
+        syncClearDroplet();
         els.wordInput.placeholder = "请重新完整拼写一遍刚才的单词";
-        els.submitBtn.innerHTML = '确认重打 <kbd class="kbd-hint light">Enter</kbd>';
+        setSubmitLabel("确认重打", true);
         els.revealBtn.classList.add("hidden");
         els.wordInput.focus();
       } else {
         cardPhase = "wrong_ready";
-        els.submitBtn.innerHTML = '下一个词 <kbd class="kbd-hint light">Enter</kbd>';
+        setSubmitLabel("下一个词", true);
         els.revealBtn.classList.add("hidden");
       }
     }
@@ -2932,7 +3604,7 @@ window.BUILTIN_PTE_WORDS = [
     incrementDailyCount();
     saveState();
 
-    els.inputWrap.className = "input-wrap state-err";
+    els.inputWrap.className = "glass-input-shell state-err";
     showFeedback({ isCorrect: false, userAttempt: "", isReveal: true });
     playWordAudio(currentWord.word);
     updateStatsUI();
@@ -2940,13 +3612,14 @@ window.BUILTIN_PTE_WORDS = [
     if (state.settings.requireRetype) {
       cardPhase = "needs_retype";
       els.wordInput.value = "";
+      syncClearDroplet();
       els.wordInput.placeholder = "看清楚后完整拼打一遍建立肌肉记忆";
-      els.submitBtn.innerHTML = '确认拼打 <kbd class="kbd-hint light">Enter</kbd>';
+      setSubmitLabel("确认拼打", true);
       els.revealBtn.classList.add("hidden");
       els.wordInput.focus();
     } else {
       cardPhase = "wrong_ready";
-      els.submitBtn.innerHTML = '下一个词 <kbd class="kbd-hint light">Enter</kbd>';
+      setSubmitLabel("下一个词", true);
       els.revealBtn.classList.add("hidden");
     }
   }
@@ -2996,6 +3669,7 @@ window.BUILTIN_PTE_WORDS = [
     const mistakeCount = getMistakeCount();
     els.mistakeBadge.textContent = String(mistakeCount);
     els.mistakeBadge.classList.toggle("zero", mistakeCount === 0);
+    syncAllGlassTabs(false);
 
     const total = queue.length;
     const currentDisplay = total ? Math.min(queueIndex + 1, total) : 0;
@@ -3265,6 +3939,7 @@ window.BUILTIN_PTE_WORDS = [
         state.settings.mode = btn.dataset.mode;
         saveState();
         syncSettingsControls();
+        syncGlassTabLens($("mode-switcher"), true);
         rebuildQueue(true);
       });
     });
@@ -3318,6 +3993,7 @@ window.BUILTIN_PTE_WORDS = [
       }
       saveState();
       syncSettingsControls();
+      syncGlassTabLens($("mode-switcher"), true);
       refreshTagFilterOptions();
       rebuildQueue(true);
     });
@@ -3333,6 +4009,7 @@ window.BUILTIN_PTE_WORDS = [
     els.openWordbookBtn.addEventListener("click", () => {
       renderWordbookTable();
       openModal(els.wordbookModal);
+      requestAnimationFrame(() => syncAllGlassTabs(false));
     });
 
     els.openSettingsBtn.addEventListener("click", () => {
@@ -3356,12 +4033,26 @@ window.BUILTIN_PTE_WORDS = [
     // Wordbook modal tabs
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
         document.querySelectorAll(".tab-pane").forEach((p) => p.classList.add("hidden"));
         btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
         const pane = $(`wtab-${btn.dataset.wtab}`);
         if (pane) pane.classList.remove("hidden");
+        const tabsRoot = btn.closest("[data-glass-tabs]");
+        if (tabsRoot) syncGlassTabLens(tabsRoot, true);
       });
+    });
+
+    // GlassInput pinch-off clear droplet
+    els.wordInput.addEventListener("input", syncClearDroplet);
+    els.clearDropletBtn.addEventListener("click", () => {
+      els.wordInput.value = "";
+      syncClearDroplet();
+      els.wordInput.focus();
     });
 
     els.wordSearchInput.addEventListener("input", renderWordbookTable);
@@ -3441,6 +4132,7 @@ window.BUILTIN_PTE_WORDS = [
         if (els.wordbookModal.classList.contains("hidden")) {
           renderWordbookTable();
           openModal(els.wordbookModal);
+          requestAnimationFrame(() => syncAllGlassTabs(false));
         } else {
           closeModal(els.wordbookModal);
         }
@@ -3483,6 +4175,280 @@ window.BUILTIN_PTE_WORDS = [
     });
   }
 
+  /* -------------------- Liquid Glass Physics Engine -------------------- */
+
+  const prefersReducedMotion = () =>
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function syncClearDroplet() {
+    if (!els.inputRow || !els.wordInput) return;
+    els.inputRow.classList.toggle("has-value", els.wordInput.value.length > 0);
+  }
+
+  function setSubmitLabel(text, animate = true) {
+    if (!els.submitBtnText) return;
+    if (els.submitBtnText.textContent === text) return;
+    els.submitBtnText.textContent = text;
+    if (!animate || prefersReducedMotion()) return;
+    els.submitBtnText.classList.remove("swapping");
+    void els.submitBtnText.offsetWidth;
+    els.submitBtnText.classList.add("swapping");
+  }
+
+  // 1. Pointer-following specular rim light ([data-glass-light])
+  function initGlassPointerLight() {
+    document.querySelectorAll("[data-glass-light]").forEach((el) => {
+      el.addEventListener("pointermove", (e) => {
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+        el.style.setProperty("--gl-opacity", "1");
+      });
+      el.addEventListener("pointerleave", () => {
+        el.style.setProperty("--gl-opacity", "0");
+      });
+    });
+  }
+
+  // 2. Tactile swell + gel-pull spring physics on glass buttons ([data-glass-pull])
+  function initGlassGelPull() {
+    if (prefersReducedMotion()) return;
+    document.querySelectorAll("[data-glass-pull]").forEach((btn) => {
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+
+      const reset = () => {
+        dragging = false;
+        btn.style.transition = "transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1)";
+        btn.style.transform = "";
+      };
+
+      btn.addEventListener("pointerenter", () => {
+        if (!dragging) {
+          btn.style.transition = "transform 220ms cubic-bezier(0.23, 1, 0.32, 1)";
+          btn.style.transform = "scale(1.022)";
+        }
+      });
+
+      btn.addEventListener("pointerleave", () => {
+        if (!dragging) reset();
+      });
+
+      btn.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        btn.style.transition = "transform 110ms cubic-bezier(0.23, 1, 0.32, 1)";
+        btn.style.transform = "scale(0.965)";
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 2) return;
+        // Soft gel-like saturation pull (max ~6.5px displacement + slight directional stretch)
+        const pullX = Math.tanh(dx / 42) * 6.5;
+        const pullY = Math.tanh(dy / 42) * 5.0;
+        const stretchX = 1 + Math.min(0.05, Math.abs(pullX) * 0.008) - Math.min(0.025, Math.abs(pullY) * 0.004);
+        const stretchY = 1 + Math.min(0.05, Math.abs(pullY) * 0.008) - Math.min(0.025, Math.abs(pullX) * 0.004);
+        btn.style.transition = "none";
+        btn.style.transform = `translate3d(${pullX.toFixed(2)}px, ${pullY.toFixed(2)}px, 0) scale(${(0.98 * stretchX).toFixed(3)}, ${(0.98 * stretchY).toFixed(3)})`;
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (dragging) reset();
+      });
+      window.addEventListener("pointercancel", () => {
+        if (dragging) reset();
+      });
+    });
+  }
+
+  // 3. Sliding Liquid-Glass Lens Tabs ([data-glass-tabs]) with damped spring & drag-to-switch
+  const glassTabControllers = new WeakMap();
+
+  function setupGlassTabsContainer(container) {
+    const lens = container.querySelector(".glass-lens");
+    if (!lens) return null;
+
+    const ctrl = {
+      x: 0,
+      w: 0,
+      vx: 0,
+      vw: 0,
+      tx: 0,
+      tw: 0,
+      initialized: false,
+      raf: 0,
+      dragging: false
+    };
+
+    const getTabs = () => Array.from(container.querySelectorAll('[role="tab"]'));
+
+    const measureActive = () => {
+      const active = container.querySelector('[role="tab"].active') || getTabs()[0];
+      if (!active) return null;
+      const cRect = container.getBoundingClientRect();
+      const aRect = active.getBoundingClientRect();
+      if (aRect.width === 0) return null;
+      return { x: aRect.left - cRect.left, w: aRect.width };
+    };
+
+    const applyLens = (sx = 1, sy = 1) => {
+      lens.style.width = `${Math.max(12, ctrl.w)}px`;
+      lens.style.transform = `translate3d(${ctrl.x}px, 0, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    };
+
+    const tick = () => {
+      // Critically/underdamped spring matching Apple liquid lens glide
+      const stiffness = 0.24;
+      const damping = 0.68;
+
+      const fx = (ctrl.tx - ctrl.x) * stiffness;
+      const fw = (ctrl.tw - ctrl.w) * stiffness;
+      ctrl.vx = (ctrl.vx + fx) * damping;
+      ctrl.vw = (ctrl.vw + fw) * damping;
+      ctrl.x += ctrl.vx;
+      ctrl.w += ctrl.vw;
+
+      const speed = Math.abs(ctrl.vx) + Math.abs(ctrl.vw) * 0.5;
+      const swell = Math.min(1, speed / 14);
+      const sx = 1 + swell * 0.055;
+      const sy = 1 + swell * 0.16;
+
+      container.classList.toggle("is-traveling", swell > 0.08 || ctrl.dragging);
+      applyLens(sx, sy);
+
+      const settled =
+        Math.abs(ctrl.tx - ctrl.x) < 0.25 &&
+        Math.abs(ctrl.tw - ctrl.w) < 0.25 &&
+        Math.abs(ctrl.vx) < 0.12 &&
+        Math.abs(ctrl.vw) < 0.12;
+
+      if (settled && !ctrl.dragging) {
+        ctrl.x = ctrl.tx;
+        ctrl.w = ctrl.tw;
+        ctrl.vx = 0;
+        ctrl.vw = 0;
+        container.classList.remove("is-traveling");
+        applyLens(1, 1);
+        ctrl.raf = 0;
+        return;
+      }
+      ctrl.raf = requestAnimationFrame(tick);
+    };
+
+    ctrl.sync = (animate = true) => {
+      const m = measureActive();
+      if (!m) return;
+      ctrl.tx = m.x;
+      ctrl.tw = m.w;
+      if (!ctrl.initialized || !animate || prefersReducedMotion()) {
+        ctrl.initialized = true;
+        ctrl.x = m.x;
+        ctrl.w = m.w;
+        ctrl.vx = 0;
+        ctrl.vw = 0;
+        container.classList.remove("is-traveling");
+        applyLens(1, 1);
+        return;
+      }
+      if (!ctrl.raf) {
+        ctrl.raf = requestAnimationFrame(tick);
+      }
+    };
+
+    // Press-and-drag across tabs to slide the liquid glass lens live!
+    let startClientX = 0;
+    let movedFar = false;
+
+    const findTabAt = (clientX) => {
+      const tabs = getTabs();
+      let best = tabs[0];
+      let bestDist = Infinity;
+      tabs.forEach((t) => {
+        const r = t.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const d = Math.abs(clientX - cx);
+        if (d < bestDist) {
+          bestDist = d;
+          best = t;
+        }
+      });
+      return best;
+    };
+
+    container.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || prefersReducedMotion()) return;
+      const tab = e.target.closest('[role="tab"]');
+      if (!tab) return;
+      ctrl.dragging = true;
+      movedFar = false;
+      startClientX = e.clientX;
+      container.classList.add("is-traveling");
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!ctrl.dragging) return;
+      if (Math.abs(e.clientX - startClientX) < 6 && !movedFar) return;
+      movedFar = true;
+      const cRect = container.getBoundingClientRect();
+      const targetTab = findTabAt(e.clientX);
+      if (targetTab) {
+        const tRect = targetTab.getBoundingClientRect();
+        ctrl.tw = tRect.width;
+        const rawX = e.clientX - cRect.left - ctrl.tw / 2;
+        ctrl.tx = Math.max(4, Math.min(cRect.width - ctrl.tw - 4, rawX));
+        if (!ctrl.raf) ctrl.raf = requestAnimationFrame(tick);
+      }
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (!ctrl.dragging) return;
+      ctrl.dragging = false;
+      if (movedFar) {
+        const chosen = findTabAt(e.clientX);
+        if (chosen && !chosen.classList.contains("active")) {
+          chosen.click();
+        } else {
+          ctrl.sync(true);
+        }
+      } else {
+        ctrl.sync(true);
+      }
+    });
+
+    glassTabControllers.set(container, ctrl);
+    return ctrl;
+  }
+
+  function syncGlassTabLens(container, animate = true) {
+    if (!container) return;
+    let ctrl = glassTabControllers.get(container);
+    if (!ctrl) ctrl = setupGlassTabsContainer(container);
+    if (ctrl) ctrl.sync(animate);
+  }
+
+  function syncAllGlassTabs(animate = false) {
+    document.querySelectorAll("[data-glass-tabs]").forEach((c) => {
+      syncGlassTabLens(c, animate);
+    });
+  }
+
+  function initGlassEffects() {
+    initGlassPointerLight();
+    initGlassGelPull();
+    document.querySelectorAll("[data-glass-tabs]").forEach((c) => {
+      setupGlassTabsContainer(c);
+    });
+    requestAnimationFrame(() => syncAllGlassTabs(false));
+    window.addEventListener("resize", () => syncAllGlassTabs(false));
+  }
+
   /* -------------------- Init -------------------- */
 
   function init() {
@@ -3491,6 +4457,7 @@ window.BUILTIN_PTE_WORDS = [
     refreshTagFilterOptions();
     syncSettingsControls();
     bindEvents();
+    initGlassEffects();
 
     // Warm up speechSynthesis voices list in Chromium
     if ("speechSynthesis" in window) {

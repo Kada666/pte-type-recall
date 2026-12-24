@@ -81,10 +81,13 @@
     speakerLabel: $("speaker-label"),
     peekMeaningBtn: $("peek-meaning-btn"),
 
+    inputRow: $("input-row"),
     inputWrap: $("input-wrap"),
     wordInput: $("word-input"),
+    clearDropletBtn: $("clear-droplet-btn"),
     revealBtn: $("reveal-btn"),
     submitBtn: $("submit-btn"),
+    submitBtnText: $("submit-btn-text"),
 
     feedbackPanel: $("feedback-panel"),
     feedbackStatus: $("feedback-status"),
@@ -536,8 +539,9 @@
     }
 
     // Reset input & feedback
-    els.inputWrap.className = "input-wrap";
+    els.inputWrap.className = "glass-input-shell";
     els.wordInput.value = "";
+    syncClearDroplet();
     els.wordInput.disabled = false;
     els.wordInput.placeholder =
       mode === "audio"
@@ -550,7 +554,7 @@
     els.reinforceTip.classList.add("hidden");
 
     els.revealBtn.classList.remove("hidden");
-    els.submitBtn.innerHTML = '检查拼写 <kbd class="kbd-hint light">Enter</kbd>';
+    setSubmitLabel("检查拼写", false);
 
     updateStatsUI();
 
@@ -636,16 +640,16 @@
     if (cardPhase === "needs_retype") {
       if (normalizedAttempt === normalizedTarget) {
         cardPhase = "correct";
-        els.inputWrap.className = "input-wrap state-ok";
+        els.inputWrap.className = "glass-input-shell state-ok";
         showFeedback({ isCorrect: true, isRetypeSuccess: true });
-        els.submitBtn.innerHTML = '下一个词 <kbd class="kbd-hint light">Enter</kbd>';
+        setSubmitLabel("下一个词", true);
         els.revealBtn.classList.add("hidden");
         if (state.settings.playOnCorrect) playWordAudio(currentWord.word);
         if (state.settings.autoNext) {
           autoNextTimer = setTimeout(goToNextWord, 850);
         }
       } else {
-        els.inputWrap.className = "input-wrap state-err";
+        els.inputWrap.className = "glass-input-shell state-err";
         renderDiff(rawAttempt, currentWord.word);
         els.diffBox.classList.remove("hidden");
         els.wordInput.select();
@@ -670,9 +674,9 @@
       saveState();
 
       cardPhase = "correct";
-      els.inputWrap.className = "input-wrap state-ok";
+      els.inputWrap.className = "glass-input-shell state-ok";
       showFeedback({ isCorrect: true });
-      els.submitBtn.innerHTML = '下一个词 <kbd class="kbd-hint light">Enter</kbd>';
+      setSubmitLabel("下一个词", true);
       els.revealBtn.classList.add("hidden");
       updateStatsUI();
 
@@ -689,7 +693,7 @@
       st.inMistakes = true;
       saveState();
 
-      els.inputWrap.className = "input-wrap state-err";
+      els.inputWrap.className = "glass-input-shell state-err";
       showFeedback({ isCorrect: false, userAttempt: rawAttempt, isReveal: false });
       playWordAudio(currentWord.word);
       updateStatsUI();
@@ -697,13 +701,14 @@
       if (state.settings.requireRetype) {
         cardPhase = "needs_retype";
         els.wordInput.value = "";
+        syncClearDroplet();
         els.wordInput.placeholder = "请重新完整拼写一遍刚才的单词";
-        els.submitBtn.innerHTML = '确认重打 <kbd class="kbd-hint light">Enter</kbd>';
+        setSubmitLabel("确认重打", true);
         els.revealBtn.classList.add("hidden");
         els.wordInput.focus();
       } else {
         cardPhase = "wrong_ready";
-        els.submitBtn.innerHTML = '下一个词 <kbd class="kbd-hint light">Enter</kbd>';
+        setSubmitLabel("下一个词", true);
         els.revealBtn.classList.add("hidden");
       }
     }
@@ -721,7 +726,7 @@
     incrementDailyCount();
     saveState();
 
-    els.inputWrap.className = "input-wrap state-err";
+    els.inputWrap.className = "glass-input-shell state-err";
     showFeedback({ isCorrect: false, userAttempt: "", isReveal: true });
     playWordAudio(currentWord.word);
     updateStatsUI();
@@ -729,13 +734,14 @@
     if (state.settings.requireRetype) {
       cardPhase = "needs_retype";
       els.wordInput.value = "";
+      syncClearDroplet();
       els.wordInput.placeholder = "看清楚后完整拼打一遍建立肌肉记忆";
-      els.submitBtn.innerHTML = '确认拼打 <kbd class="kbd-hint light">Enter</kbd>';
+      setSubmitLabel("确认拼打", true);
       els.revealBtn.classList.add("hidden");
       els.wordInput.focus();
     } else {
       cardPhase = "wrong_ready";
-      els.submitBtn.innerHTML = '下一个词 <kbd class="kbd-hint light">Enter</kbd>';
+      setSubmitLabel("下一个词", true);
       els.revealBtn.classList.add("hidden");
     }
   }
@@ -785,6 +791,7 @@
     const mistakeCount = getMistakeCount();
     els.mistakeBadge.textContent = String(mistakeCount);
     els.mistakeBadge.classList.toggle("zero", mistakeCount === 0);
+    syncAllGlassTabs(false);
 
     const total = queue.length;
     const currentDisplay = total ? Math.min(queueIndex + 1, total) : 0;
@@ -1054,6 +1061,7 @@
         state.settings.mode = btn.dataset.mode;
         saveState();
         syncSettingsControls();
+        syncGlassTabLens($("mode-switcher"), true);
         rebuildQueue(true);
       });
     });
@@ -1107,6 +1115,7 @@
       }
       saveState();
       syncSettingsControls();
+      syncGlassTabLens($("mode-switcher"), true);
       refreshTagFilterOptions();
       rebuildQueue(true);
     });
@@ -1122,6 +1131,7 @@
     els.openWordbookBtn.addEventListener("click", () => {
       renderWordbookTable();
       openModal(els.wordbookModal);
+      requestAnimationFrame(() => syncAllGlassTabs(false));
     });
 
     els.openSettingsBtn.addEventListener("click", () => {
@@ -1145,12 +1155,26 @@
     // Wordbook modal tabs
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
         document.querySelectorAll(".tab-pane").forEach((p) => p.classList.add("hidden"));
         btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
         const pane = $(`wtab-${btn.dataset.wtab}`);
         if (pane) pane.classList.remove("hidden");
+        const tabsRoot = btn.closest("[data-glass-tabs]");
+        if (tabsRoot) syncGlassTabLens(tabsRoot, true);
       });
+    });
+
+    // GlassInput pinch-off clear droplet
+    els.wordInput.addEventListener("input", syncClearDroplet);
+    els.clearDropletBtn.addEventListener("click", () => {
+      els.wordInput.value = "";
+      syncClearDroplet();
+      els.wordInput.focus();
     });
 
     els.wordSearchInput.addEventListener("input", renderWordbookTable);
@@ -1230,6 +1254,7 @@
         if (els.wordbookModal.classList.contains("hidden")) {
           renderWordbookTable();
           openModal(els.wordbookModal);
+          requestAnimationFrame(() => syncAllGlassTabs(false));
         } else {
           closeModal(els.wordbookModal);
         }
@@ -1272,6 +1297,280 @@
     });
   }
 
+  /* -------------------- Liquid Glass Physics Engine -------------------- */
+
+  const prefersReducedMotion = () =>
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function syncClearDroplet() {
+    if (!els.inputRow || !els.wordInput) return;
+    els.inputRow.classList.toggle("has-value", els.wordInput.value.length > 0);
+  }
+
+  function setSubmitLabel(text, animate = true) {
+    if (!els.submitBtnText) return;
+    if (els.submitBtnText.textContent === text) return;
+    els.submitBtnText.textContent = text;
+    if (!animate || prefersReducedMotion()) return;
+    els.submitBtnText.classList.remove("swapping");
+    void els.submitBtnText.offsetWidth;
+    els.submitBtnText.classList.add("swapping");
+  }
+
+  // 1. Pointer-following specular rim light ([data-glass-light])
+  function initGlassPointerLight() {
+    document.querySelectorAll("[data-glass-light]").forEach((el) => {
+      el.addEventListener("pointermove", (e) => {
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+        el.style.setProperty("--gl-opacity", "1");
+      });
+      el.addEventListener("pointerleave", () => {
+        el.style.setProperty("--gl-opacity", "0");
+      });
+    });
+  }
+
+  // 2. Tactile swell + gel-pull spring physics on glass buttons ([data-glass-pull])
+  function initGlassGelPull() {
+    if (prefersReducedMotion()) return;
+    document.querySelectorAll("[data-glass-pull]").forEach((btn) => {
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+
+      const reset = () => {
+        dragging = false;
+        btn.style.transition = "transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1)";
+        btn.style.transform = "";
+      };
+
+      btn.addEventListener("pointerenter", () => {
+        if (!dragging) {
+          btn.style.transition = "transform 220ms cubic-bezier(0.23, 1, 0.32, 1)";
+          btn.style.transform = "scale(1.022)";
+        }
+      });
+
+      btn.addEventListener("pointerleave", () => {
+        if (!dragging) reset();
+      });
+
+      btn.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        btn.style.transition = "transform 110ms cubic-bezier(0.23, 1, 0.32, 1)";
+        btn.style.transform = "scale(0.965)";
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 2) return;
+        // Soft gel-like saturation pull (max ~6.5px displacement + slight directional stretch)
+        const pullX = Math.tanh(dx / 42) * 6.5;
+        const pullY = Math.tanh(dy / 42) * 5.0;
+        const stretchX = 1 + Math.min(0.05, Math.abs(pullX) * 0.008) - Math.min(0.025, Math.abs(pullY) * 0.004);
+        const stretchY = 1 + Math.min(0.05, Math.abs(pullY) * 0.008) - Math.min(0.025, Math.abs(pullX) * 0.004);
+        btn.style.transition = "none";
+        btn.style.transform = `translate3d(${pullX.toFixed(2)}px, ${pullY.toFixed(2)}px, 0) scale(${(0.98 * stretchX).toFixed(3)}, ${(0.98 * stretchY).toFixed(3)})`;
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (dragging) reset();
+      });
+      window.addEventListener("pointercancel", () => {
+        if (dragging) reset();
+      });
+    });
+  }
+
+  // 3. Sliding Liquid-Glass Lens Tabs ([data-glass-tabs]) with damped spring & drag-to-switch
+  const glassTabControllers = new WeakMap();
+
+  function setupGlassTabsContainer(container) {
+    const lens = container.querySelector(".glass-lens");
+    if (!lens) return null;
+
+    const ctrl = {
+      x: 0,
+      w: 0,
+      vx: 0,
+      vw: 0,
+      tx: 0,
+      tw: 0,
+      initialized: false,
+      raf: 0,
+      dragging: false
+    };
+
+    const getTabs = () => Array.from(container.querySelectorAll('[role="tab"]'));
+
+    const measureActive = () => {
+      const active = container.querySelector('[role="tab"].active') || getTabs()[0];
+      if (!active) return null;
+      const cRect = container.getBoundingClientRect();
+      const aRect = active.getBoundingClientRect();
+      if (aRect.width === 0) return null;
+      return { x: aRect.left - cRect.left, w: aRect.width };
+    };
+
+    const applyLens = (sx = 1, sy = 1) => {
+      lens.style.width = `${Math.max(12, ctrl.w)}px`;
+      lens.style.transform = `translate3d(${ctrl.x}px, 0, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    };
+
+    const tick = () => {
+      // Critically/underdamped spring matching Apple liquid lens glide
+      const stiffness = 0.24;
+      const damping = 0.68;
+
+      const fx = (ctrl.tx - ctrl.x) * stiffness;
+      const fw = (ctrl.tw - ctrl.w) * stiffness;
+      ctrl.vx = (ctrl.vx + fx) * damping;
+      ctrl.vw = (ctrl.vw + fw) * damping;
+      ctrl.x += ctrl.vx;
+      ctrl.w += ctrl.vw;
+
+      const speed = Math.abs(ctrl.vx) + Math.abs(ctrl.vw) * 0.5;
+      const swell = Math.min(1, speed / 14);
+      const sx = 1 + swell * 0.055;
+      const sy = 1 + swell * 0.16;
+
+      container.classList.toggle("is-traveling", swell > 0.08 || ctrl.dragging);
+      applyLens(sx, sy);
+
+      const settled =
+        Math.abs(ctrl.tx - ctrl.x) < 0.25 &&
+        Math.abs(ctrl.tw - ctrl.w) < 0.25 &&
+        Math.abs(ctrl.vx) < 0.12 &&
+        Math.abs(ctrl.vw) < 0.12;
+
+      if (settled && !ctrl.dragging) {
+        ctrl.x = ctrl.tx;
+        ctrl.w = ctrl.tw;
+        ctrl.vx = 0;
+        ctrl.vw = 0;
+        container.classList.remove("is-traveling");
+        applyLens(1, 1);
+        ctrl.raf = 0;
+        return;
+      }
+      ctrl.raf = requestAnimationFrame(tick);
+    };
+
+    ctrl.sync = (animate = true) => {
+      const m = measureActive();
+      if (!m) return;
+      ctrl.tx = m.x;
+      ctrl.tw = m.w;
+      if (!ctrl.initialized || !animate || prefersReducedMotion()) {
+        ctrl.initialized = true;
+        ctrl.x = m.x;
+        ctrl.w = m.w;
+        ctrl.vx = 0;
+        ctrl.vw = 0;
+        container.classList.remove("is-traveling");
+        applyLens(1, 1);
+        return;
+      }
+      if (!ctrl.raf) {
+        ctrl.raf = requestAnimationFrame(tick);
+      }
+    };
+
+    // Press-and-drag across tabs to slide the liquid glass lens live!
+    let startClientX = 0;
+    let movedFar = false;
+
+    const findTabAt = (clientX) => {
+      const tabs = getTabs();
+      let best = tabs[0];
+      let bestDist = Infinity;
+      tabs.forEach((t) => {
+        const r = t.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const d = Math.abs(clientX - cx);
+        if (d < bestDist) {
+          bestDist = d;
+          best = t;
+        }
+      });
+      return best;
+    };
+
+    container.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || prefersReducedMotion()) return;
+      const tab = e.target.closest('[role="tab"]');
+      if (!tab) return;
+      ctrl.dragging = true;
+      movedFar = false;
+      startClientX = e.clientX;
+      container.classList.add("is-traveling");
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!ctrl.dragging) return;
+      if (Math.abs(e.clientX - startClientX) < 6 && !movedFar) return;
+      movedFar = true;
+      const cRect = container.getBoundingClientRect();
+      const targetTab = findTabAt(e.clientX);
+      if (targetTab) {
+        const tRect = targetTab.getBoundingClientRect();
+        ctrl.tw = tRect.width;
+        const rawX = e.clientX - cRect.left - ctrl.tw / 2;
+        ctrl.tx = Math.max(4, Math.min(cRect.width - ctrl.tw - 4, rawX));
+        if (!ctrl.raf) ctrl.raf = requestAnimationFrame(tick);
+      }
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (!ctrl.dragging) return;
+      ctrl.dragging = false;
+      if (movedFar) {
+        const chosen = findTabAt(e.clientX);
+        if (chosen && !chosen.classList.contains("active")) {
+          chosen.click();
+        } else {
+          ctrl.sync(true);
+        }
+      } else {
+        ctrl.sync(true);
+      }
+    });
+
+    glassTabControllers.set(container, ctrl);
+    return ctrl;
+  }
+
+  function syncGlassTabLens(container, animate = true) {
+    if (!container) return;
+    let ctrl = glassTabControllers.get(container);
+    if (!ctrl) ctrl = setupGlassTabsContainer(container);
+    if (ctrl) ctrl.sync(animate);
+  }
+
+  function syncAllGlassTabs(animate = false) {
+    document.querySelectorAll("[data-glass-tabs]").forEach((c) => {
+      syncGlassTabLens(c, animate);
+    });
+  }
+
+  function initGlassEffects() {
+    initGlassPointerLight();
+    initGlassGelPull();
+    document.querySelectorAll("[data-glass-tabs]").forEach((c) => {
+      setupGlassTabsContainer(c);
+    });
+    requestAnimationFrame(() => syncAllGlassTabs(false));
+    window.addEventListener("resize", () => syncAllGlassTabs(false));
+  }
+
   /* -------------------- Init -------------------- */
 
   function init() {
@@ -1280,6 +1579,7 @@
     refreshTagFilterOptions();
     syncSettingsControls();
     bindEvents();
+    initGlassEffects();
 
     // Warm up speechSynthesis voices list in Chromium
     if ("speechSynthesis" in window) {
