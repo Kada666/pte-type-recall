@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PTE Recall Type — 整词回忆打字练习</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">PT</span>
+        <div class="brand-text">
+          <h1>PTE Recall Type</h1>
+          <p class="brand-sub">无字母提示 · 整词联想拼写</p>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" role="tablist" aria-label="练习模式">
+        <button class="mode-btn active" data-mode="meaning" role="tab" aria-selected="true" title="仅显示浓缩核心释义">
+          纯意思
+        </button>
+        <button class="mode-btn" data-mode="audio" role="tab" aria-selected="false" title="隐藏释义，听音拼写（模拟 WFD）">
+          纯音频
+        </button>
+        <button class="mode-btn" data-mode="both" role="tab" aria-selected="false" title="同时提供核心释义与音频提示">
+          双提示
+        </button>
+        <button class="mode-btn" data-mode="mistakes" role="tab" aria-selected="false" title="专注攻克拼错与跳过的词汇">
+          错词本 <span class="badge" id="mistake-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-action-btn" id="open-wordbook-btn" title="词库管理与自定义词汇 (Ctrl+K)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>词库</span>
+        </button>
+        <button class="icon-action-btn" id="open-settings-btn" title="语音与练习设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+        <button class="icon-action-btn" id="theme-toggle-btn" title="切换浅色/深色主题" aria-label="切换主题">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="theme-icon-moon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Subbar: Filter & Stats -->
+    <section class="subbar" aria-label="筛选与统计">
+      <div class="filter-group">
+        <label class="select-wrap" title="筛选练习词库">
+          <select id="tag-filter" aria-label="按标签筛选词库">
+            <option value="all">全部词库</option>
+          </select>
+        </label>
+        <label class="select-wrap" title="出题顺序">
+          <select id="order-select" aria-label="出题顺序">
+            <option value="shuffle">随机乱序</option>
+            <option value="mistakes-first">错词优先</option>
+            <option value="sequential">按顺序</option>
+          </select>
+        </label>
+        <button class="subtle-pill" id="accent-quick-btn" title="点击快速切换发音口音（AU / UK / US）">
+          口音：<strong id="accent-quick-label">英音 UK</strong>
+        </button>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-item" title="当前进度">
+          <span class="stat-label">进度</span>
+          <span class="stat-value" id="stat-progress">0 / 0</span>
+        </div>
+        <div class="stat-item" title="本次练习正确率">
+          <span class="stat-label">正确率</span>
+          <span class="stat-value" id="stat-accuracy">—</span>
+        </div>
+        <div class="stat-item" title="当前连对">
+          <span class="stat-label">连对</span>
+          <span class="stat-value" id="stat-streak">0</span>
+        </div>
+        <div class="stat-item" title="今日累计练习词数">
+          <span class="stat-label">今日</span>
+          <span class="stat-value" id="stat-today">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progress Bar -->
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Practice Stage -->
+    <main class="stage" id="practice-stage">
+      <!-- Empty State (e.g., empty mistake list) -->
+      <div class="card empty-card hidden" id="empty-state">
+        <div class="empty-icon" aria-hidden="true">✓</div>
+        <h2 id="empty-title">错词本已清空</h2>
+        <p id="empty-desc">当前没有待攻克的错词，切换其他模式继续刷词吧。</p>
+        <button class="primary-btn" id="empty-action-btn">回到纯意思模式</button>
+      </div>
+
+      <!-- Active Practice Card -->
+      <article class="card practice-card" id="practice-card">
+        <div class="card-meta">
+          <div class="meta-left">
+            <span class="tag-pill" id="card-tag">WFD高频</span>
+            <span class="pos-pill" id="card-pos">n.</span>
+          </div>
+          <div class="meta-right">
+            <span class="word-stat-hint" id="card-history-hint"></span>
+          </div>
+        </div>
+
+        <!-- Prompt Area: Meaning & Audio -->
+        <div class="prompt-area" id="prompt-area">
+          <!-- Meaning block (visible in meaning / both / revealed) -->
+          <div class="meaning-block" id="meaning-block">
+            <p class="core-meaning" id="core-meaning">加载中...</p>
+          </div>
+
+          <!-- Audio control (prominent in audio mode, compact speaker button in others) -->
+          <div class="audio-block" id="audio-block">
+            <button class="speaker-btn" id="speaker-btn" type="button" aria-label="播放单词发音" title="播放发音 (Tab)">
+              <svg class="speaker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path class="wave wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path class="wave wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <span class="speaker-label" id="speaker-label">点击听音</span>
+              <kbd class="kbd-hint">Tab</kbd>
+            </button>
+            <button class="ghost-btn hidden" id="peek-meaning-btn" type="button" title="在纯音频模式下临时查看核心释义">
+              看核心释义
+            </button>
+          </div>
+        </div>
+
+        <!-- Freeform Whole-Word Input (STRICTLY NO letter blanks / no length hint!) -->
+        <div class="input-section">
+          <div class="input-wrap" id="input-wrap">
+            <input
+              type="text"
+              id="word-input"
+              class="word-input"
+              placeholder="凭记忆完整拼出单词，按 Enter 确认"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              inputmode="latin"
+              aria-label="拼写输入框"
+            />
+          </div>
+
+          <div class="action-row">
+            <button class="ghost-btn" id="reveal-btn" type="button" title="不会拼？直接看答案并记入错词本 (Esc)">
+              不会 / 看答案 <kbd class="kbd-hint">Esc</kbd>
+            </button>
+            <div class="action-row-right">
+              <button class="primary-btn" id="submit-btn" type="button">
+                检查拼写 <kbd class="kbd-hint light">Enter</kbd>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feedback Area (Revealed only AFTER submission or reveal) -->
+        <div class="feedback-panel hidden" id="feedback-panel" aria-live="polite">
+          <div class="feedback-header">
+            <span class="feedback-status" id="feedback-status"></span>
+            <span class="feedback-phonetic" id="feedback-phonetic"></span>
+          </div>
+
+          <div class="feedback-answer-row">
+            <div class="correct-word" id="feedback-word"></div>
+            <div class="feedback-meaning-inline" id="feedback-meaning"></div>
+          </div>
+
+          <!-- Character-level diff (shown only when user submitted a wrong spelling) -->
+          <div class="diff-box hidden" id="diff-box">
+            <div class="diff-label">你的拼写对比：</div>
+            <div class="diff-tokens" id="diff-tokens"></div>
+          </div>
+
+          <p class="feedback-note hidden" id="feedback-note"></p>
+          <p class="reinforce-tip hidden" id="reinforce-tip">
+            请重新完整拼写一遍巩固肌肉记忆，或按 <kbd>Ctrl+Enter</kbd> 跳过进入下一词。
+          </p>
+        </div>
+      </article>
+
+      <!-- Minimal Keyboard Shortcuts Footer -->
+      <div class="shortcut-bar" aria-label="快捷键提示">
+        <span><kbd>Enter</kbd> 检查 / 下一词</span>
+        <span><kbd>Tab</kbd> 播放音频</span>
+        <span><kbd>Esc</kbd> 不会 / 看答案</span>
+        <span><kbd>Ctrl</kbd>+<kbd>K</kbd> 词库管理</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Wordbook Manager Modal -->
+  <div class="modal-backdrop hidden" id="wordbook-modal" role="dialog" aria-modal="true" aria-labelledby="wordbook-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="wordbook-title">词库管理</h2>
+          <p class="modal-sub">维护你自己的 PTE 核心词库，所有数据自动保存在浏览器本地，支持随时导出 JSON 备份。</p>
+        </div>
+        <button class="close-btn" data-close-modal="wordbook-modal" aria-label="关闭">&times;</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="tab-btn active" data-wtab="list">词汇列表 (<span id="total-word-count">0</span>)</button>
+        <button class="tab-btn" data-wtab="add">批量添加词汇</button>
+        <button class="tab-btn" data-wtab="backup">导入 / 导出备份</button>
+      </div>
+
+      <!-- Tab 1: Word List -->
+      <div class="tab-pane active" id="wtab-list">
+        <div class="word-list-toolbar">
+          <input type="search" id="word-search-input" class="field-input" placeholder="搜索英文单词、中文核心意思或标签..." />
+          <select id="word-source-filter" class="field-select">
+            <option value="all">全部来源</option>
+            <option value="custom">仅看自定义</option>
+            <option value="builtin">仅看内置 PTE</option>
+            <option value="mistakes">仅看错词</option>
+          </select>
+        </div>
+        <div class="word-table-wrap">
+          <table class="word-table">
+            <thead>
+              <tr>
+                <th>单词</th>
+                <th>核心释义</th>
+                <th>标签</th>
+                <th>统计</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="word-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: Batch Add -->
+      <div class="tab-pane hidden" id="wtab-add">
+        <div class="form-grid">
+          <div class="form-row-inline">
+            <label class="field-group">
+              <span>归属标签</span>
+              <input type="text" id="batch-tag-input" class="field-input" value="我的核心词" placeholder="如：WFD易错、SST高频" />
+            </label>
+            <label class="field-group">
+              <span>默认词性（可选）</span>
+              <input type="text" id="batch-pos-input" class="field-input" placeholder="如：n. / v. / adj. / 可留空" />
+            </label>
+          </div>
+
+          <label class="field-group">
+            <span>每行一个词，格式：<code>英文 | 浓缩核心释义</code>（可选第三列：<code>| 易错备注</code>）</span>
+            <textarea
+              id="batch-words-textarea"
+              class="field-textarea"
+              rows="9"
+              placeholder="示例：&#10;accommodation | 住宿 | 双c双m&#10;environment | 环境 | 注意中间的 n&#10;questionnaire | 问卷 | 双n + aire&#10;curriculum | 课程 | 双r，u-l-u-m"
+            ></textarea>
+          </label>
+          <p class="helper-text">支持用 <code>|</code>、Tab、中文/英文逗号分隔；已存在的相同单词会自动更新释义与备注。</p>
+          <div class="modal-footer-inline">
+            <span class="status-msg" id="batch-add-status"></span>
+            <button class="primary-btn" id="batch-add-btn" type="button">添加到我的词库</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Backup Import / Export -->
+      <div class="tab-pane hidden" id="wtab-backup">
+        <div class="backup-cards">
+          <div class="backup-card">
+            <h3>导出词库与练习记录</h3>
+            <p>将自定义词汇、错词本与练习统计打包为 JSON 文件，可上传至 GitHub 仓库做云端备份。</p>
+            <button class="primary-btn" id="export-json-btn" type="button">导出 JSON 备份</button>
+          </div>
+          <div class="backup-card">
+            <h3>导入 JSON 备份</h3>
+            <p>从本地 JSON 备份文件恢复你的自定义词库与学习进度（合并去重，不丢失已有词汇）。</p>
+            <label class="secondary-btn file-btn">
+              选择 JSON 文件导入
+              <input type="file" id="import-json-input" accept=".json,application/json" hidden />
+            </label>
+          </div>
+          <div class="backup-card danger-card">
+            <h3>重置学习统计</h3>
+            <p>清空正确率、今日进度与错词本记录，但保留你手动添加的自定义词汇。</p>
+            <button class="danger-btn" id="reset-stats-btn" type="button">仅重置统计与错词</button>
+          </div>
+        </div>
+        <p class="status-msg" id="backup-status"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="settings-title">语音与练习设置</h2>
+        <button class="close-btn" data-close-modal="settings-modal" aria-label="关闭">&times;</button>
+      </div>
+
+      <div class="settings-list">
+        <label class="setting-row">
+          <div>
+            <div class="setting-title">语音引擎</div>
+            <div class="setting-desc">在线有道发音更自然（断网自动回退本地语音）；澳洲口音需选本地系统语音</div>
+          </div>
+          <select id="setting-engine" class="field-select">
+            <option value="hybrid">智能优先（在线+离线兜底）</option>
+            <option value="webspeech">仅浏览器本地语音（纯离线）</option>
+          </select>
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <div class="setting-title">发音口音</div>
+            <div class="setting-desc">PTE 考试包含澳音、英音、美音，建议轮换练习</div>
+          </div>
+          <select id="setting-accent" class="field-select">
+            <option value="en-GB">英音 UK</option>
+            <option value="en-AU">澳音 AU（本地语音）</option>
+            <option value="en-US">美音 US</option>
+          </select>
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <div class="setting-title">朗读语速</div>
+            <div class="setting-desc">影响本地语音与音频回放速度</div>
+          </div>
+          <select id="setting-rate" class="field-select">
+            <option value="0.85">0.85x 稍慢</option>
+            <option value="1">1.0x 标准</option>
+            <option value="1.15">1.15x 考场偏快</option>
+          </select>
+        </label>
+
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="setting-title">拼对后自动进入下一词</div>
+            <div class="setting-desc">开启后答对停顿 0.85 秒自动切题，无需多按一次 Enter</div>
+          </div>
+          <input type="checkbox" id="setting-auto-next" />
+        </label>
+
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="setting-title">答对时朗读确认</div>
+            <div class="setting-desc">提交正确后播放一次发音，加强音形绑定</div>
+          </div>
+          <input type="checkbox" id="setting-play-on-correct" />
+        </label>
+
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="setting-title">拼错后强制重打一遍</div>
+            <div class="setting-desc">关闭后拼错可按 Enter 直接过题；开启有助于形成肌肉记忆</div>
+          </div>
+          <input type="checkbox" id="setting-require-retype" />
+        </label>
+
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="setting-title">显示词性标签（n. / v. / adj.）</div>
+            <div class="setting-desc">在核心释义旁展示简短词性提示</div>
+          </div>
+          <input type="checkbox" id="setting-show-pos" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/words.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
