@@ -83,18 +83,18 @@
     <!-- Subbar: Glass Controls & Stats Capsule -->
     <section class="subbar" aria-label="筛选与统计">
       <div class="filter-group">
-        <label class="glass-select-wrap" data-glass-light title="筛选练习词库">
-          <select id="tag-filter" aria-label="按标签筛选词库">
+        <div class="glass-select-host" title="筛选练习词库">
+          <select id="tag-filter" data-glass-select data-glass-select-size="compact" aria-label="按标签筛选词库">
             <option value="all">全部词库</option>
           </select>
-        </label>
-        <label class="glass-select-wrap" data-glass-light title="出题顺序">
-          <select id="order-select" aria-label="出题顺序">
+        </div>
+        <div class="glass-select-host" title="出题顺序">
+          <select id="order-select" data-glass-select data-glass-select-size="compact" aria-label="出题顺序">
             <option value="shuffle">随机乱序</option>
             <option value="mistakes-first">错词优先</option>
             <option value="sequential">按顺序</option>
           </select>
-        </label>
+        </div>
         <button class="glass-pill-btn compact" id="accent-quick-btn" data-glass-light data-glass-pull title="点击快速切换发音口音（AU / UK / US）">
           <span class="pill-muted">口音</span>
           <strong id="accent-quick-label">英音 UK</strong>
@@ -299,12 +299,14 @@
       <div class="tab-pane active" id="wtab-list">
         <div class="word-list-toolbar">
           <input type="search" id="word-search-input" class="field-input" placeholder="搜索英文单词、中文核心意思或标签..." />
-          <select id="word-source-filter" class="field-select">
-            <option value="all">全部来源</option>
-            <option value="custom">仅看自定义</option>
-            <option value="builtin">仅看内置 PTE</option>
-            <option value="mistakes">仅看错词</option>
-          </select>
+          <div class="glass-select-host">
+            <select id="word-source-filter" data-glass-select data-glass-select-size="md" class="field-select" aria-label="按词库来源筛选">
+              <option value="all">全部来源</option>
+              <option value="custom">仅看自定义</option>
+              <option value="builtin">仅看内置 PTE</option>
+              <option value="mistakes">仅看错词</option>
+            </select>
+          </div>
         </div>
         <div class="word-table-wrap">
           <table class="word-table">
@@ -389,40 +391,46 @@
       </div>
 
       <div class="settings-list">
-        <label class="setting-row">
+        <div class="setting-row">
           <div>
             <div class="setting-title">语音引擎</div>
             <div class="setting-desc">在线有道发音更自然（断网自动回退本地语音）；澳洲口音需选本地系统语音</div>
           </div>
-          <select id="setting-engine" class="field-select">
-            <option value="hybrid">智能优先（在线+离线兜底）</option>
-            <option value="webspeech">仅浏览器本地语音（纯离线）</option>
-          </select>
-        </label>
+          <div class="glass-select-host setting-select-host">
+            <select id="setting-engine" data-glass-select data-glass-select-size="md" data-glass-align="right" class="field-select" aria-label="语音引擎">
+              <option value="hybrid">智能优先（在线+离线兜底）</option>
+              <option value="webspeech">仅浏览器本地语音（纯离线）</option>
+            </select>
+          </div>
+        </div>
 
-        <label class="setting-row">
+        <div class="setting-row">
           <div>
             <div class="setting-title">发音口音</div>
             <div class="setting-desc">PTE 考试包含澳音、英音、美音，建议轮换练习</div>
           </div>
-          <select id="setting-accent" class="field-select">
-            <option value="en-GB">英音 UK</option>
-            <option value="en-AU">澳音 AU（本地语音）</option>
-            <option value="en-US">美音 US</option>
-          </select>
-        </label>
+          <div class="glass-select-host setting-select-host">
+            <select id="setting-accent" data-glass-select data-glass-select-size="md" data-glass-align="right" class="field-select" aria-label="发音口音">
+              <option value="en-GB">英音 UK</option>
+              <option value="en-AU">澳音 AU（本地语音）</option>
+              <option value="en-US">美音 US</option>
+            </select>
+          </div>
+        </div>
 
-        <label class="setting-row">
+        <div class="setting-row">
           <div>
             <div class="setting-title">朗读语速</div>
             <div class="setting-desc">影响本地语音与音频回放速度</div>
           </div>
-          <select id="setting-rate" class="field-select">
-            <option value="0.85">0.85x 稍慢</option>
-            <option value="1">1.0x 标准</option>
-            <option value="1.15">1.15x 考场偏快</option>
-          </select>
-        </label>
+          <div class="glass-select-host setting-select-host">
+            <select id="setting-rate" data-glass-select data-glass-select-size="md" data-glass-align="right" class="field-select" aria-label="朗读语速">
+              <option value="0.85">0.85x 稍慢</option>
+              <option value="1">1.0x 标准</option>
+              <option value="1.15">1.15x 考场偏快</option>
+            </select>
+          </div>
+        </div>
 
         <label class="setting-row toggle-row">
           <div>

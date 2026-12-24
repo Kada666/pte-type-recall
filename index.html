@@ -683,41 +683,408 @@ kbd.light {
   flex-wrap: wrap;
 }
 
-.glass-select-wrap {
+/* ==========================================================================
+   GlassSelect — Liquid Glass Trigger & Gooey Stretch Popup Menu
+   Inspired by bilalgursen/liquid-glass GlassSelect & GlassPopup
+   ========================================================================== */
+
+.glass-select-host {
+  position: relative;
   display: inline-flex;
   align-items: center;
+}
+
+.setting-select-host {
+  flex-shrink: 0;
+}
+
+.glass-native-select {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  margin: 0;
+  padding: 0;
+}
+
+.glass-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   height: 34px;
+  padding: 0 12px 0 14px;
   border-radius: 999px;
   background: var(--glass-bg);
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
   border: 1px solid var(--glass-border);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
   box-shadow:
     var(--shadow-control),
-    inset 0 1px 1px var(--glass-inset-top);
-  transition: background-color 0.16s ease;
+    inset 0 1px 1px var(--glass-inset-top),
+    inset 0 -1px 1px var(--glass-inset-bottom);
+  transition:
+    background-color 0.18s var(--ease-out),
+    box-shadow 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out);
+  will-change: transform;
 }
 
-.glass-select-wrap:hover {
+.glass-select-trigger.size-md {
+  height: 38px;
+  padding: 0 13px 0 15px;
+  font-size: 0.85rem;
+}
+
+.glass-select-trigger:hover {
   background: var(--glass-bg-hover);
+  box-shadow:
+    0 8px 20px rgba(15, 23, 42, 0.09),
+    inset 0 1.5px 1px var(--glass-inset-top),
+    inset 0 -1px 1px var(--glass-inset-bottom);
 }
 
-.glass-select-wrap select {
-  height: 100%;
-  border: none;
-  background: transparent;
-  padding: 0 12px;
-  font-size: 0.81rem;
+.glass-select-trigger[aria-expanded="true"] {
+  background: var(--glass-bg-strong);
+  border-color: rgba(0, 122, 255, 0.36);
+  box-shadow:
+    0 6px 18px rgba(0, 122, 255, 0.12),
+    inset 0 1.5px 1px var(--glass-inset-top);
+}
+
+@keyframes triggerJolt {
+  0% { transform: scale(1, 1); }
+  36% { transform: scale(1.035, 0.94); }
+  72% { transform: scale(0.99, 1.02); }
+  100% { transform: scale(1, 1); }
+}
+
+.glass-select-trigger.is-jolting {
+  animation: triggerJolt 300ms var(--ease-out);
+}
+
+.glass-select-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.glass-select-value.swapping {
+  animation: glassSwapIn 220ms var(--ease-out) both;
+}
+
+.glass-select-count-pill {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(127, 138, 156, 0.15);
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.glass-select-chevron {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  opacity: 0.62;
+  transition: transform 280ms var(--ease-spring), opacity 180ms ease;
+}
+
+.glass-select-trigger[aria-expanded="true"] .glass-select-chevron {
+  transform: rotate(180deg);
+  opacity: 0.95;
+  color: var(--brand);
+}
+
+/* Floating Liquid Glass Popup Portal */
+@keyframes glassPopupStretchIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(0.88, 0.68);
+    filter: blur(7px);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(0, 2.5px, 0) scale(1.015, 1.022);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1, 1);
+    filter: blur(0);
+  }
+}
+
+@keyframes glassPopupStretchOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1, 1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0) scale(0.9, 0.76);
+    filter: blur(5px);
+  }
+}
+
+@keyframes glassPopupStretchUpIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.88, 0.68);
+    filter: blur(7px);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(0, -2.5px, 0) scale(1.015, 1.022);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1, 1);
+    filter: blur(0);
+  }
+}
+
+@keyframes glassPopupStretchUpOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1, 1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.9, 0.76);
+    filter: blur(5px);
+  }
+}
+
+@keyframes glassNeckSnap {
+  0% {
+    opacity: 0.9;
+    transform: translateX(-50%) scaleY(1.4) scaleX(1.2);
+  }
+  55% {
+    opacity: 0.45;
+    transform: translateX(-50%) scaleY(0.8) scaleX(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleY(0.2) scaleX(0.15);
+  }
+}
+
+.glass-select-popup {
+  position: fixed;
+  z-index: 320;
+  min-width: 190px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 6px;
+  border-radius: 22px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--shadow-dialog),
+    0 0 0 0.5px var(--glass-outline),
+    inset 0 1.5px 1px var(--glass-inset-top),
+    inset 0 -1px 2px var(--glass-inset-bottom);
+  transform-origin: top center;
+  overflow: visible;
+  will-change: transform, opacity, filter;
+}
+
+.glass-select-popup.opening {
+  animation: glassPopupStretchIn 320ms var(--ease-out) both;
+}
+
+.glass-select-popup.closing {
+  pointer-events: none;
+  animation: glassPopupStretchOut 190ms var(--ease-out) forwards;
+}
+
+.glass-select-popup.side-top {
+  transform-origin: bottom center;
+}
+
+.glass-select-popup.side-top.opening {
+  animation: glassPopupStretchUpIn 320ms var(--ease-out) both;
+}
+
+.glass-select-popup.side-top.closing {
+  animation: glassPopupStretchUpOut 190ms var(--ease-out) forwards;
+}
+
+/* Brief liquid-glass neck droplet that gathers and snaps during emergence */
+.glass-select-popup > .glass-select-neck {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 34px;
+  height: 12px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  filter: blur(2px);
+  opacity: 0;
+  z-index: 0;
+}
+
+.glass-select-popup.side-top .glass-select-neck {
+  top: auto;
+  bottom: -8px;
+}
+
+.glass-select-popup.opening .glass-select-neck {
+  animation: glassNeckSnap 240ms var(--ease-out) both;
+}
+
+.glass-select-list {
+  position: relative;
+  max-height: 290px;
+  overflow-y: auto;
+  border-radius: 16px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* Sliding frosted hover highlight inside dropdown */
+.glass-select-hover-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  border-radius: 13px;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(15, 23, 42, 0.068);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition:
+    transform 200ms var(--ease-out),
+    height 180ms var(--ease-out),
+    opacity 150ms ease;
+  z-index: 0;
+}
+
+[data-theme="dark"] .glass-select-hover-pill {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.glass-select-group-label {
+  position: relative;
+  z-index: 1;
+  padding: 7px 12px 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-soft);
+  user-select: none;
+}
+
+.glass-select-divider {
+  position: relative;
+  z-index: 1;
+  height: 1px;
+  margin: 5px 10px;
+  background: var(--glass-divider);
+}
+
+@keyframes glassOptionCascade {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.glass-select-option {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.85rem;
   font-weight: 500;
   color: var(--text);
-  outline: none;
-  cursor: pointer;
+  text-align: left;
+  user-select: none;
+  transition: color 140ms ease, transform 120ms ease;
 }
 
-[data-theme="dark"] .glass-select-wrap select option,
-[data-theme="dark"] .field-select option {
-  background: #1b1f27;
-  color: #f5f7fa;
+.glass-select-popup.opening .glass-select-option,
+.glass-select-popup.opening .glass-select-group-label {
+  animation: glassOptionCascade 260ms var(--ease-out) both;
+  animation-delay: calc(var(--glass-i, 0) * 24ms + 25ms);
+}
+
+.glass-select-option:active {
+  transform: scale(0.985);
+}
+
+.glass-select-option.is-selected {
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.glass-select-option-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.glass-select-option-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.glass-select-option-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.glass-select-check {
+  width: 15px;
+  height: 15px;
+  color: var(--brand);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 180ms ease, transform 220ms var(--ease-spring);
+}
+
+.glass-select-option.is-selected .glass-select-check {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .stats-capsule {
@@ -1974,18 +2341,18 @@ kbd.light {
     <!-- Subbar: Glass Controls & Stats Capsule -->
     <section class="subbar" aria-label="筛选与统计">
       <div class="filter-group">
-        <label class="glass-select-wrap" data-glass-light title="筛选练习词库">
-          <select id="tag-filter" aria-label="按标签筛选词库">
+        <div class="glass-select-host" title="筛选练习词库">
+          <select id="tag-filter" data-glass-select data-glass-select-size="compact" aria-label="按标签筛选词库">
             <option value="all">全部词库</option>
           </select>
-        </label>
-        <label class="glass-select-wrap" data-glass-light title="出题顺序">
-          <select id="order-select" aria-label="出题顺序">
+        </div>
+        <div class="glass-select-host" title="出题顺序">
+          <select id="order-select" data-glass-select data-glass-select-size="compact" aria-label="出题顺序">
             <option value="shuffle">随机乱序</option>
             <option value="mistakes-first">错词优先</option>
             <option value="sequential">按顺序</option>
           </select>
-        </label>
+        </div>
         <button class="glass-pill-btn compact" id="accent-quick-btn" data-glass-light data-glass-pull title="点击快速切换发音口音（AU / UK / US）">
           <span class="pill-muted">口音</span>
           <strong id="accent-quick-label">英音 UK</strong>
@@ -2190,12 +2557,14 @@ kbd.light {
       <div class="tab-pane active" id="wtab-list">
         <div class="word-list-toolbar">
           <input type="search" id="word-search-input" class="field-input" placeholder="搜索英文单词、中文核心意思或标签..." />
-          <select id="word-source-filter" class="field-select">
-            <option value="all">全部来源</option>
-            <option value="custom">仅看自定义</option>
-            <option value="builtin">仅看内置 PTE</option>
-            <option value="mistakes">仅看错词</option>
-          </select>
+          <div class="glass-select-host">
+            <select id="word-source-filter" data-glass-select data-glass-select-size="md" class="field-select" aria-label="按词库来源筛选">
+              <option value="all">全部来源</option>
+              <option value="custom">仅看自定义</option>
+              <option value="builtin">仅看内置 PTE</option>
+              <option value="mistakes">仅看错词</option>
+            </select>
+          </div>
         </div>
         <div class="word-table-wrap">
           <table class="word-table">
@@ -2280,40 +2649,46 @@ kbd.light {
       </div>
 
       <div class="settings-list">
-        <label class="setting-row">
+        <div class="setting-row">
           <div>
             <div class="setting-title">语音引擎</div>
             <div class="setting-desc">在线有道发音更自然（断网自动回退本地语音）；澳洲口音需选本地系统语音</div>
           </div>
-          <select id="setting-engine" class="field-select">
-            <option value="hybrid">智能优先（在线+离线兜底）</option>
-            <option value="webspeech">仅浏览器本地语音（纯离线）</option>
-          </select>
-        </label>
+          <div class="glass-select-host setting-select-host">
+            <select id="setting-engine" data-glass-select data-glass-select-size="md" data-glass-align="right" class="field-select" aria-label="语音引擎">
+              <option value="hybrid">智能优先（在线+离线兜底）</option>
+              <option value="webspeech">仅浏览器本地语音（纯离线）</option>
+            </select>
+          </div>
+        </div>
 
-        <label class="setting-row">
+        <div class="setting-row">
           <div>
             <div class="setting-title">发音口音</div>
             <div class="setting-desc">PTE 考试包含澳音、英音、美音，建议轮换练习</div>
           </div>
-          <select id="setting-accent" class="field-select">
-            <option value="en-GB">英音 UK</option>
-            <option value="en-AU">澳音 AU（本地语音）</option>
-            <option value="en-US">美音 US</option>
-          </select>
-        </label>
+          <div class="glass-select-host setting-select-host">
+            <select id="setting-accent" data-glass-select data-glass-select-size="md" data-glass-align="right" class="field-select" aria-label="发音口音">
+              <option value="en-GB">英音 UK</option>
+              <option value="en-AU">澳音 AU（本地语音）</option>
+              <option value="en-US">美音 US</option>
+            </select>
+          </div>
+        </div>
 
-        <label class="setting-row">
+        <div class="setting-row">
           <div>
             <div class="setting-title">朗读语速</div>
             <div class="setting-desc">影响本地语音与音频回放速度</div>
           </div>
-          <select id="setting-rate" class="field-select">
-            <option value="0.85">0.85x 稍慢</option>
-            <option value="1">1.0x 标准</option>
-            <option value="1.15">1.15x 考场偏快</option>
-          </select>
-        </label>
+          <div class="glass-select-host setting-select-host">
+            <select id="setting-rate" data-glass-select data-glass-select-size="md" data-glass-align="right" class="field-select" aria-label="朗读语速">
+              <option value="0.85">0.85x 稍慢</option>
+              <option value="1">1.0x 标准</option>
+              <option value="1.15">1.15x 考场偏快</option>
+            </select>
+          </div>
+        </div>
 
         <label class="setting-row toggle-row">
           <div>
@@ -3149,27 +3524,33 @@ window.BUILTIN_PTE_WORDS = [
     const tags = Array.from(new Set(all.map((w) => w.tag || "未分类")));
     const current = state.settings.tagFilter;
 
-    const options = [
-      { value: "all", label: `全部词库 (${all.length})` },
-      { value: "__custom__", label: `我的自定义词 (${all.filter((w) => w.custom).length})` },
-      { value: "__builtin__", label: `内置 PTE 高频 (${all.filter((w) => !w.custom).length})` },
-      ...tags.map((t) => ({
-        value: t,
-        label: `标签：${t} (${all.filter((w) => (w.tag || "未分类") === t).length})`
-      }))
+    const scopeOptions = [
+      { value: "all", label: "全部词库", count: all.length },
+      { value: "__custom__", label: "我的自定义词", count: all.filter((w) => w.custom).length },
+      { value: "__builtin__", label: "内置 PTE 高频", count: all.filter((w) => !w.custom).length }
     ];
 
-    els.tagFilter.innerHTML = options
-      .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
-      .join("");
+    const tagOptions = tags.map((t) => ({
+      value: t,
+      label: t,
+      count: all.filter((w) => (w.tag || "未分类") === t).length
+    }));
 
-    const validValues = options.map((o) => o.value);
+    const renderOpt = (o) =>
+      `<option value="${escapeHtml(o.value)}" data-count="${o.count}">${escapeHtml(o.label)}</option>`;
+
+    els.tagFilter.innerHTML =
+      `<optgroup label="词库范围">${scopeOptions.map(renderOpt).join("")}</optgroup>` +
+      `<optgroup label="按标签筛选">${tagOptions.map(renderOpt).join("")}</optgroup>`;
+
+    const validValues = [...scopeOptions, ...tagOptions].map((o) => o.value);
     if (validValues.includes(current)) {
       els.tagFilter.value = current;
     } else {
       state.settings.tagFilter = "all";
       els.tagFilter.value = "all";
     }
+    syncAllGlassSelects(false);
   }
 
   /* -------------------- Audio Engine -------------------- */
@@ -3708,6 +4089,7 @@ window.BUILTIN_PTE_WORDS = [
     els.settingPlayOnCorrect.checked = Boolean(state.settings.playOnCorrect);
     els.settingRequireRetype.checked = Boolean(state.settings.requireRetype);
     els.settingShowPos.checked = Boolean(state.settings.showPos);
+    syncAllGlassSelects(false);
   }
 
   /* -------------------- Wordbook Modal -------------------- */
@@ -3921,6 +4303,7 @@ window.BUILTIN_PTE_WORDS = [
   }
 
   function closeModal(modalEl) {
+    closeActiveGlassSelect(false);
     modalEl.classList.add("hidden");
     els.wordInput.focus();
   }
@@ -4126,6 +4509,11 @@ window.BUILTIN_PTE_WORDS = [
 
     // Global Keyboard Shortcuts
     document.addEventListener("keydown", (e) => {
+      // Let an open GlassSelect own navigation & Escape before anything else
+      if (activeGlassSelect) {
+        if (handleGlassSelectKeydown(e)) return;
+      }
+
       // Ctrl+K -> Wordbook
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -4439,7 +4827,397 @@ window.BUILTIN_PTE_WORDS = [
     });
   }
 
+  // 4. Liquid Glass Select (Gooey Stretch Popup, Staggered Items, Sliding Hover Pill)
+  const glassSelectMap = new WeakMap();
+  let activeGlassSelect = null;
+
+  function parseSelectGroups(selectEl) {
+    const blocks = [];
+    Array.from(selectEl.children).forEach((child) => {
+      if (child.tagName === "OPTGROUP") {
+        const items = Array.from(child.children)
+          .filter((o) => o.tagName === "OPTION")
+          .map((o) => ({
+            value: o.value,
+            label: o.textContent.trim(),
+            count: o.dataset.count !== undefined ? o.dataset.count : null,
+            disabled: o.disabled
+          }));
+        if (items.length) blocks.push({ group: child.label, items });
+      } else if (child.tagName === "OPTION") {
+        let last = blocks[blocks.length - 1];
+        if (!last || last.group) {
+          last = { group: null, items: [] };
+          blocks.push(last);
+        }
+        last.items.push({
+          value: child.value,
+          label: child.textContent.trim(),
+          count: child.dataset.count !== undefined ? child.dataset.count : null,
+          disabled: child.disabled
+        });
+      }
+    });
+    return blocks;
+  }
+
+  function closeActiveGlassSelect(restoreFocus = false) {
+    if (!activeGlassSelect) return false;
+    const ctrl = activeGlassSelect;
+    activeGlassSelect = null;
+    ctrl.close(restoreFocus);
+    return true;
+  }
+
+  function handleGlassSelectKeydown(e) {
+    const ctrl = activeGlassSelect;
+    if (!ctrl) return false;
+
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeActiveGlassSelect(true);
+      return true;
+    }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      ctrl.moveHighlight(e.key === "ArrowDown" ? 1 : -1);
+      return true;
+    }
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      ctrl.pickHighlighted();
+      return true;
+    }
+    if (e.key === "Tab") {
+      closeActiveGlassSelect(false);
+      return false;
+    }
+    return false;
+  }
+
+  function setupGlassSelect(selectEl) {
+    if (glassSelectMap.has(selectEl)) return glassSelectMap.get(selectEl);
+
+    selectEl.classList.add("glass-native-select");
+    selectEl.setAttribute("tabindex", "-1");
+    selectEl.setAttribute("aria-hidden", "true");
+
+    const size = selectEl.dataset.glassSelectSize || "compact";
+    const align = selectEl.dataset.glassAlign || "left";
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = `glass-select-trigger size-${size}`;
+    trigger.setAttribute("data-glass-light", "");
+    trigger.setAttribute("data-glass-pull", "");
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    if (selectEl.getAttribute("aria-label")) {
+      trigger.setAttribute("aria-label", selectEl.getAttribute("aria-label"));
+    }
+
+    trigger.innerHTML = `
+      <span class="glass-select-value"></span>
+      <svg class="glass-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6"></path>
+      </svg>
+    `;
+
+    const valueSpan = trigger.querySelector(".glass-select-value");
+    selectEl.parentNode.insertBefore(trigger, selectEl.nextSibling);
+
+    let popupEl = null;
+    let closeTimer = null;
+    let optionEls = [];
+    let highlightIdx = -1;
+    let hoverPill = null;
+
+    const triggerJolt = () => {
+      if (prefersReducedMotion()) return;
+      trigger.classList.remove("is-jolting");
+      void trigger.offsetWidth;
+      trigger.classList.add("is-jolting");
+    };
+
+    const updateTriggerLabel = (animate = false) => {
+      const selectedOpt = selectEl.options[selectEl.selectedIndex];
+      const text = selectedOpt ? selectedOpt.textContent.trim() : "";
+      const count = selectedOpt && selectedOpt.dataset.count !== undefined ? selectedOpt.dataset.count : null;
+      const html = count !== null
+        ? `<span>${escapeHtml(text)}</span><span class="glass-select-count-pill">${escapeHtml(count)}</span>`
+        : `<span>${escapeHtml(text)}</span>`;
+
+      if (valueSpan.innerHTML === html) return;
+      valueSpan.innerHTML = html;
+      if (animate && !prefersReducedMotion()) {
+        valueSpan.classList.remove("swapping");
+        void valueSpan.offsetWidth;
+        valueSpan.classList.add("swapping");
+      }
+    };
+
+    const moveHoverPill = (optEl) => {
+      if (!hoverPill || !optEl) return;
+      hoverPill.style.opacity = "1";
+      hoverPill.style.height = `${optEl.offsetHeight}px`;
+      hoverPill.style.transform = `translate3d(0, ${optEl.offsetTop}px, 0)`;
+    };
+
+    const setHighlight = (idx) => {
+      if (!optionEls.length) return;
+      const clamped = (idx + optionEls.length) % optionEls.length;
+      highlightIdx = clamped;
+      const el = optionEls[highlightIdx];
+      moveHoverPill(el);
+      el.scrollIntoView({ block: "nearest" });
+    };
+
+    const positionPopup = (el) => {
+      const tRect = trigger.getBoundingClientRect();
+      const minW = Math.max(tRect.width, 198);
+      el.style.minWidth = `${minW}px`;
+
+      // Measure natural height after attaching
+      const pRect = el.getBoundingClientRect();
+      const gap = 10;
+      const spaceBelow = window.innerHeight - tRect.bottom - gap - 12;
+      const spaceAbove = tRect.top - gap - 12;
+      const openAbove = spaceBelow < Math.min(pRect.height, 260) && spaceAbove > spaceBelow;
+
+      let left = align === "right" ? tRect.right - pRect.width : tRect.left;
+      left = Math.max(12, Math.min(window.innerWidth - pRect.width - 12, left));
+
+      const top = openAbove
+        ? Math.max(12, tRect.top - pRect.height - gap)
+        : Math.min(window.innerHeight - pRect.height - 12, tRect.bottom + gap);
+
+      el.classList.toggle("side-top", openAbove);
+      el.style.left = `${left}px`;
+      el.style.top = `${top}px`;
+
+      // Align liquid neck droplet directly under/over trigger center
+      const neck = el.querySelector(".glass-select-neck");
+      if (neck) {
+        const triggerCenter = tRect.left + tRect.width / 2 - left;
+        const clampedNeck = Math.max(28, Math.min(pRect.width - 28, triggerCenter));
+        neck.style.left = `${clampedNeck}px`;
+      }
+    };
+
+    const selectValue = (val) => {
+      const changed = selectEl.value !== val;
+      selectEl.value = val;
+      updateTriggerLabel(changed);
+      closeActiveGlassSelect(false);
+      if (changed) {
+        selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    };
+
+    const open = () => {
+      if (activeGlassSelect === ctrl) {
+        closeActiveGlassSelect(false);
+        return;
+      }
+      closeActiveGlassSelect(false);
+      clearTimeout(closeTimer);
+
+      const blocks = parseSelectGroups(selectEl);
+      popupEl = document.createElement("div");
+      popupEl.className = "glass-select-popup opening";
+      popupEl.setAttribute("role", "listbox");
+      popupEl.setAttribute("data-glass-light", "");
+
+      const neck = document.createElement("span");
+      neck.className = "glass-select-neck";
+      neck.setAttribute("aria-hidden", "true");
+      popupEl.appendChild(neck);
+
+      const listEl = document.createElement("div");
+      listEl.className = "glass-select-list";
+
+      hoverPill = document.createElement("div");
+      hoverPill.className = "glass-select-hover-pill";
+      hoverPill.setAttribute("aria-hidden", "true");
+      listEl.appendChild(hoverPill);
+
+      optionEls = [];
+      let cascadeIdx = 0;
+
+      blocks.forEach((blk, bIdx) => {
+        if (bIdx > 0 && blk.group) {
+          const div = document.createElement("div");
+          div.className = "glass-select-divider";
+          listEl.appendChild(div);
+        }
+        if (blk.group) {
+          const gl = document.createElement("div");
+          gl.className = "glass-select-group-label";
+          gl.style.setProperty("--glass-i", String(cascadeIdx));
+          gl.textContent = blk.group;
+          listEl.appendChild(gl);
+        }
+        blk.items.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "glass-select-option";
+          btn.setAttribute("role", "option");
+          btn.dataset.value = item.value;
+          btn.style.setProperty("--glass-i", String(cascadeIdx++));
+          const isSelected = item.value === selectEl.value;
+          btn.setAttribute("aria-selected", String(isSelected));
+          if (isSelected) btn.classList.add("is-selected");
+
+          const countHtml = item.count !== null
+            ? `<span class="glass-select-count-pill">${escapeHtml(item.count)}</span>`
+            : "";
+
+          btn.innerHTML = `
+            <span class="glass-select-option-main">
+              <span class="glass-select-option-text">${escapeHtml(item.label)}</span>
+            </span>
+            <span class="glass-select-option-right">
+              ${countHtml}
+              <svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m5 12.5 4.5 4.5L19 7.5"></path>
+              </svg>
+            </span>
+          `;
+
+          const myIndex = optionEls.length;
+          btn.addEventListener("pointerenter", () => {
+            highlightIdx = myIndex;
+            moveHoverPill(btn);
+          });
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectValue(item.value);
+          });
+
+          listEl.appendChild(btn);
+          optionEls.push(btn);
+        });
+      });
+
+      listEl.addEventListener("pointerleave", () => {
+        const selectedEl = optionEls.find((o) => o.classList.contains("is-selected"));
+        if (selectedEl) {
+          moveHoverPill(selectedEl);
+        } else if (hoverPill) {
+          hoverPill.style.opacity = "0";
+        }
+      });
+
+      popupEl.appendChild(listEl);
+      document.body.appendChild(popupEl);
+
+      // Attach pointer rim light to the floating glass popup
+      popupEl.addEventListener("pointermove", (e) => {
+        const rect = popupEl.getBoundingClientRect();
+        popupEl.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        popupEl.style.setProperty("--my", `${e.clientY - rect.top}px`);
+        popupEl.style.setProperty("--gl-opacity", "1");
+      });
+      popupEl.addEventListener("pointerleave", () => {
+        popupEl.style.setProperty("--gl-opacity", "0");
+      });
+
+      positionPopup(popupEl);
+      trigger.setAttribute("aria-expanded", "true");
+      triggerJolt();
+      activeGlassSelect = ctrl;
+
+      // Highlight selected option immediately
+      const selIdx = optionEls.findIndex((o) => o.classList.contains("is-selected"));
+      if (selIdx >= 0) {
+        highlightIdx = selIdx;
+        requestAnimationFrame(() => moveHoverPill(optionEls[selIdx]));
+      }
+    };
+
+    const close = (restoreFocus = false) => {
+      trigger.setAttribute("aria-expanded", "false");
+      if (!popupEl) return;
+      const el = popupEl;
+      popupEl = null;
+      optionEls = [];
+      hoverPill = null;
+      highlightIdx = -1;
+
+      if (prefersReducedMotion()) {
+        el.remove();
+      } else {
+        el.classList.remove("opening");
+        el.classList.add("closing");
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(() => el.remove(), 200);
+      }
+      if (restoreFocus) trigger.focus();
+    };
+
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      open();
+    });
+
+    trigger.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
+        if (activeGlassSelect !== ctrl) {
+          e.preventDefault();
+          open();
+        }
+      }
+    });
+
+    const ctrl = {
+      trigger,
+      sync: (animate = false) => updateTriggerLabel(animate),
+      close,
+      contains: (node) => trigger.contains(node) || (popupEl && popupEl.contains(node)),
+      moveHighlight: (delta) => {
+        if (highlightIdx < 0) setHighlight(delta > 0 ? 0 : optionEls.length - 1);
+        else setHighlight(highlightIdx + delta);
+      },
+      pickHighlighted: () => {
+        if (highlightIdx >= 0 && optionEls[highlightIdx]) {
+          selectValue(optionEls[highlightIdx].dataset.value);
+        }
+      }
+    };
+
+    glassSelectMap.set(selectEl, ctrl);
+    updateTriggerLabel(false);
+    return ctrl;
+  }
+
+  function syncAllGlassSelects(animate = false) {
+    document.querySelectorAll("select[data-glass-select]").forEach((sel) => {
+      const ctrl = glassSelectMap.get(sel);
+      if (ctrl) ctrl.sync(animate);
+    });
+  }
+
+  function initGlassSelects() {
+    document.querySelectorAll("select[data-glass-select]").forEach((sel) => {
+      setupGlassSelect(sel);
+    });
+
+    document.addEventListener("pointerdown", (e) => {
+      if (activeGlassSelect && !activeGlassSelect.contains(e.target)) {
+        closeActiveGlassSelect(false);
+      }
+    });
+
+    window.addEventListener("resize", () => closeActiveGlassSelect(false));
+    window.addEventListener("scroll", (e) => {
+      if (activeGlassSelect && !(e.target instanceof Element && e.target.closest(".glass-select-popup"))) {
+        closeActiveGlassSelect(false);
+      }
+    }, true);
+  }
+
   function initGlassEffects() {
+    initGlassSelects();
     initGlassPointerLight();
     initGlassGelPull();
     document.querySelectorAll("[data-glass-tabs]").forEach((c) => {

@@ -271,27 +271,33 @@
     const tags = Array.from(new Set(all.map((w) => w.tag || "未分类")));
     const current = state.settings.tagFilter;
 
-    const options = [
-      { value: "all", label: `全部词库 (${all.length})` },
-      { value: "__custom__", label: `我的自定义词 (${all.filter((w) => w.custom).length})` },
-      { value: "__builtin__", label: `内置 PTE 高频 (${all.filter((w) => !w.custom).length})` },
-      ...tags.map((t) => ({
-        value: t,
-        label: `标签：${t} (${all.filter((w) => (w.tag || "未分类") === t).length})`
-      }))
+    const scopeOptions = [
+      { value: "all", label: "全部词库", count: all.length },
+      { value: "__custom__", label: "我的自定义词", count: all.filter((w) => w.custom).length },
+      { value: "__builtin__", label: "内置 PTE 高频", count: all.filter((w) => !w.custom).length }
     ];
 
-    els.tagFilter.innerHTML = options
-      .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
-      .join("");
+    const tagOptions = tags.map((t) => ({
+      value: t,
+      label: t,
+      count: all.filter((w) => (w.tag || "未分类") === t).length
+    }));
 
-    const validValues = options.map((o) => o.value);
+    const renderOpt = (o) =>
+      `<option value="${escapeHtml(o.value)}" data-count="${o.count}">${escapeHtml(o.label)}</option>`;
+
+    els.tagFilter.innerHTML =
+      `<optgroup label="词库范围">${scopeOptions.map(renderOpt).join("")}</optgroup>` +
+      `<optgroup label="按标签筛选">${tagOptions.map(renderOpt).join("")}</optgroup>`;
+
+    const validValues = [...scopeOptions, ...tagOptions].map((o) => o.value);
     if (validValues.includes(current)) {
       els.tagFilter.value = current;
     } else {
       state.settings.tagFilter = "all";
       els.tagFilter.value = "all";
     }
+    syncAllGlassSelects(false);
   }
 
   /* -------------------- Audio Engine -------------------- */
@@ -830,6 +836,7 @@
     els.settingPlayOnCorrect.checked = Boolean(state.settings.playOnCorrect);
     els.settingRequireRetype.checked = Boolean(state.settings.requireRetype);
     els.settingShowPos.checked = Boolean(state.settings.showPos);
+    syncAllGlassSelects(false);
   }
 
   /* -------------------- Wordbook Modal -------------------- */
@@ -1043,6 +1050,7 @@
   }
 
   function closeModal(modalEl) {
+    closeActiveGlassSelect(false);
     modalEl.classList.add("hidden");
     els.wordInput.focus();
   }
@@ -1248,6 +1256,11 @@
 
     // Global Keyboard Shortcuts
     document.addEventListener("keydown", (e) => {
+      // Let an open GlassSelect own navigation & Escape before anything else
+      if (activeGlassSelect) {
+        if (handleGlassSelectKeydown(e)) return;
+      }
+
       // Ctrl+K -> Wordbook
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -1561,7 +1574,397 @@
     });
   }
 
+  // 4. Liquid Glass Select (Gooey Stretch Popup, Staggered Items, Sliding Hover Pill)
+  const glassSelectMap = new WeakMap();
+  let activeGlassSelect = null;
+
+  function parseSelectGroups(selectEl) {
+    const blocks = [];
+    Array.from(selectEl.children).forEach((child) => {
+      if (child.tagName === "OPTGROUP") {
+        const items = Array.from(child.children)
+          .filter((o) => o.tagName === "OPTION")
+          .map((o) => ({
+            value: o.value,
+            label: o.textContent.trim(),
+            count: o.dataset.count !== undefined ? o.dataset.count : null,
+            disabled: o.disabled
+          }));
+        if (items.length) blocks.push({ group: child.label, items });
+      } else if (child.tagName === "OPTION") {
+        let last = blocks[blocks.length - 1];
+        if (!last || last.group) {
+          last = { group: null, items: [] };
+          blocks.push(last);
+        }
+        last.items.push({
+          value: child.value,
+          label: child.textContent.trim(),
+          count: child.dataset.count !== undefined ? child.dataset.count : null,
+          disabled: child.disabled
+        });
+      }
+    });
+    return blocks;
+  }
+
+  function closeActiveGlassSelect(restoreFocus = false) {
+    if (!activeGlassSelect) return false;
+    const ctrl = activeGlassSelect;
+    activeGlassSelect = null;
+    ctrl.close(restoreFocus);
+    return true;
+  }
+
+  function handleGlassSelectKeydown(e) {
+    const ctrl = activeGlassSelect;
+    if (!ctrl) return false;
+
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeActiveGlassSelect(true);
+      return true;
+    }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      ctrl.moveHighlight(e.key === "ArrowDown" ? 1 : -1);
+      return true;
+    }
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      ctrl.pickHighlighted();
+      return true;
+    }
+    if (e.key === "Tab") {
+      closeActiveGlassSelect(false);
+      return false;
+    }
+    return false;
+  }
+
+  function setupGlassSelect(selectEl) {
+    if (glassSelectMap.has(selectEl)) return glassSelectMap.get(selectEl);
+
+    selectEl.classList.add("glass-native-select");
+    selectEl.setAttribute("tabindex", "-1");
+    selectEl.setAttribute("aria-hidden", "true");
+
+    const size = selectEl.dataset.glassSelectSize || "compact";
+    const align = selectEl.dataset.glassAlign || "left";
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = `glass-select-trigger size-${size}`;
+    trigger.setAttribute("data-glass-light", "");
+    trigger.setAttribute("data-glass-pull", "");
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    if (selectEl.getAttribute("aria-label")) {
+      trigger.setAttribute("aria-label", selectEl.getAttribute("aria-label"));
+    }
+
+    trigger.innerHTML = `
+      <span class="glass-select-value"></span>
+      <svg class="glass-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6"></path>
+      </svg>
+    `;
+
+    const valueSpan = trigger.querySelector(".glass-select-value");
+    selectEl.parentNode.insertBefore(trigger, selectEl.nextSibling);
+
+    let popupEl = null;
+    let closeTimer = null;
+    let optionEls = [];
+    let highlightIdx = -1;
+    let hoverPill = null;
+
+    const triggerJolt = () => {
+      if (prefersReducedMotion()) return;
+      trigger.classList.remove("is-jolting");
+      void trigger.offsetWidth;
+      trigger.classList.add("is-jolting");
+    };
+
+    const updateTriggerLabel = (animate = false) => {
+      const selectedOpt = selectEl.options[selectEl.selectedIndex];
+      const text = selectedOpt ? selectedOpt.textContent.trim() : "";
+      const count = selectedOpt && selectedOpt.dataset.count !== undefined ? selectedOpt.dataset.count : null;
+      const html = count !== null
+        ? `<span>${escapeHtml(text)}</span><span class="glass-select-count-pill">${escapeHtml(count)}</span>`
+        : `<span>${escapeHtml(text)}</span>`;
+
+      if (valueSpan.innerHTML === html) return;
+      valueSpan.innerHTML = html;
+      if (animate && !prefersReducedMotion()) {
+        valueSpan.classList.remove("swapping");
+        void valueSpan.offsetWidth;
+        valueSpan.classList.add("swapping");
+      }
+    };
+
+    const moveHoverPill = (optEl) => {
+      if (!hoverPill || !optEl) return;
+      hoverPill.style.opacity = "1";
+      hoverPill.style.height = `${optEl.offsetHeight}px`;
+      hoverPill.style.transform = `translate3d(0, ${optEl.offsetTop}px, 0)`;
+    };
+
+    const setHighlight = (idx) => {
+      if (!optionEls.length) return;
+      const clamped = (idx + optionEls.length) % optionEls.length;
+      highlightIdx = clamped;
+      const el = optionEls[highlightIdx];
+      moveHoverPill(el);
+      el.scrollIntoView({ block: "nearest" });
+    };
+
+    const positionPopup = (el) => {
+      const tRect = trigger.getBoundingClientRect();
+      const minW = Math.max(tRect.width, 198);
+      el.style.minWidth = `${minW}px`;
+
+      // Measure natural height after attaching
+      const pRect = el.getBoundingClientRect();
+      const gap = 10;
+      const spaceBelow = window.innerHeight - tRect.bottom - gap - 12;
+      const spaceAbove = tRect.top - gap - 12;
+      const openAbove = spaceBelow < Math.min(pRect.height, 260) && spaceAbove > spaceBelow;
+
+      let left = align === "right" ? tRect.right - pRect.width : tRect.left;
+      left = Math.max(12, Math.min(window.innerWidth - pRect.width - 12, left));
+
+      const top = openAbove
+        ? Math.max(12, tRect.top - pRect.height - gap)
+        : Math.min(window.innerHeight - pRect.height - 12, tRect.bottom + gap);
+
+      el.classList.toggle("side-top", openAbove);
+      el.style.left = `${left}px`;
+      el.style.top = `${top}px`;
+
+      // Align liquid neck droplet directly under/over trigger center
+      const neck = el.querySelector(".glass-select-neck");
+      if (neck) {
+        const triggerCenter = tRect.left + tRect.width / 2 - left;
+        const clampedNeck = Math.max(28, Math.min(pRect.width - 28, triggerCenter));
+        neck.style.left = `${clampedNeck}px`;
+      }
+    };
+
+    const selectValue = (val) => {
+      const changed = selectEl.value !== val;
+      selectEl.value = val;
+      updateTriggerLabel(changed);
+      closeActiveGlassSelect(false);
+      if (changed) {
+        selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    };
+
+    const open = () => {
+      if (activeGlassSelect === ctrl) {
+        closeActiveGlassSelect(false);
+        return;
+      }
+      closeActiveGlassSelect(false);
+      clearTimeout(closeTimer);
+
+      const blocks = parseSelectGroups(selectEl);
+      popupEl = document.createElement("div");
+      popupEl.className = "glass-select-popup opening";
+      popupEl.setAttribute("role", "listbox");
+      popupEl.setAttribute("data-glass-light", "");
+
+      const neck = document.createElement("span");
+      neck.className = "glass-select-neck";
+      neck.setAttribute("aria-hidden", "true");
+      popupEl.appendChild(neck);
+
+      const listEl = document.createElement("div");
+      listEl.className = "glass-select-list";
+
+      hoverPill = document.createElement("div");
+      hoverPill.className = "glass-select-hover-pill";
+      hoverPill.setAttribute("aria-hidden", "true");
+      listEl.appendChild(hoverPill);
+
+      optionEls = [];
+      let cascadeIdx = 0;
+
+      blocks.forEach((blk, bIdx) => {
+        if (bIdx > 0 && blk.group) {
+          const div = document.createElement("div");
+          div.className = "glass-select-divider";
+          listEl.appendChild(div);
+        }
+        if (blk.group) {
+          const gl = document.createElement("div");
+          gl.className = "glass-select-group-label";
+          gl.style.setProperty("--glass-i", String(cascadeIdx));
+          gl.textContent = blk.group;
+          listEl.appendChild(gl);
+        }
+        blk.items.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "glass-select-option";
+          btn.setAttribute("role", "option");
+          btn.dataset.value = item.value;
+          btn.style.setProperty("--glass-i", String(cascadeIdx++));
+          const isSelected = item.value === selectEl.value;
+          btn.setAttribute("aria-selected", String(isSelected));
+          if (isSelected) btn.classList.add("is-selected");
+
+          const countHtml = item.count !== null
+            ? `<span class="glass-select-count-pill">${escapeHtml(item.count)}</span>`
+            : "";
+
+          btn.innerHTML = `
+            <span class="glass-select-option-main">
+              <span class="glass-select-option-text">${escapeHtml(item.label)}</span>
+            </span>
+            <span class="glass-select-option-right">
+              ${countHtml}
+              <svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m5 12.5 4.5 4.5L19 7.5"></path>
+              </svg>
+            </span>
+          `;
+
+          const myIndex = optionEls.length;
+          btn.addEventListener("pointerenter", () => {
+            highlightIdx = myIndex;
+            moveHoverPill(btn);
+          });
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectValue(item.value);
+          });
+
+          listEl.appendChild(btn);
+          optionEls.push(btn);
+        });
+      });
+
+      listEl.addEventListener("pointerleave", () => {
+        const selectedEl = optionEls.find((o) => o.classList.contains("is-selected"));
+        if (selectedEl) {
+          moveHoverPill(selectedEl);
+        } else if (hoverPill) {
+          hoverPill.style.opacity = "0";
+        }
+      });
+
+      popupEl.appendChild(listEl);
+      document.body.appendChild(popupEl);
+
+      // Attach pointer rim light to the floating glass popup
+      popupEl.addEventListener("pointermove", (e) => {
+        const rect = popupEl.getBoundingClientRect();
+        popupEl.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        popupEl.style.setProperty("--my", `${e.clientY - rect.top}px`);
+        popupEl.style.setProperty("--gl-opacity", "1");
+      });
+      popupEl.addEventListener("pointerleave", () => {
+        popupEl.style.setProperty("--gl-opacity", "0");
+      });
+
+      positionPopup(popupEl);
+      trigger.setAttribute("aria-expanded", "true");
+      triggerJolt();
+      activeGlassSelect = ctrl;
+
+      // Highlight selected option immediately
+      const selIdx = optionEls.findIndex((o) => o.classList.contains("is-selected"));
+      if (selIdx >= 0) {
+        highlightIdx = selIdx;
+        requestAnimationFrame(() => moveHoverPill(optionEls[selIdx]));
+      }
+    };
+
+    const close = (restoreFocus = false) => {
+      trigger.setAttribute("aria-expanded", "false");
+      if (!popupEl) return;
+      const el = popupEl;
+      popupEl = null;
+      optionEls = [];
+      hoverPill = null;
+      highlightIdx = -1;
+
+      if (prefersReducedMotion()) {
+        el.remove();
+      } else {
+        el.classList.remove("opening");
+        el.classList.add("closing");
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(() => el.remove(), 200);
+      }
+      if (restoreFocus) trigger.focus();
+    };
+
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      open();
+    });
+
+    trigger.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
+        if (activeGlassSelect !== ctrl) {
+          e.preventDefault();
+          open();
+        }
+      }
+    });
+
+    const ctrl = {
+      trigger,
+      sync: (animate = false) => updateTriggerLabel(animate),
+      close,
+      contains: (node) => trigger.contains(node) || (popupEl && popupEl.contains(node)),
+      moveHighlight: (delta) => {
+        if (highlightIdx < 0) setHighlight(delta > 0 ? 0 : optionEls.length - 1);
+        else setHighlight(highlightIdx + delta);
+      },
+      pickHighlighted: () => {
+        if (highlightIdx >= 0 && optionEls[highlightIdx]) {
+          selectValue(optionEls[highlightIdx].dataset.value);
+        }
+      }
+    };
+
+    glassSelectMap.set(selectEl, ctrl);
+    updateTriggerLabel(false);
+    return ctrl;
+  }
+
+  function syncAllGlassSelects(animate = false) {
+    document.querySelectorAll("select[data-glass-select]").forEach((sel) => {
+      const ctrl = glassSelectMap.get(sel);
+      if (ctrl) ctrl.sync(animate);
+    });
+  }
+
+  function initGlassSelects() {
+    document.querySelectorAll("select[data-glass-select]").forEach((sel) => {
+      setupGlassSelect(sel);
+    });
+
+    document.addEventListener("pointerdown", (e) => {
+      if (activeGlassSelect && !activeGlassSelect.contains(e.target)) {
+        closeActiveGlassSelect(false);
+      }
+    });
+
+    window.addEventListener("resize", () => closeActiveGlassSelect(false));
+    window.addEventListener("scroll", (e) => {
+      if (activeGlassSelect && !(e.target instanceof Element && e.target.closest(".glass-select-popup"))) {
+        closeActiveGlassSelect(false);
+      }
+    }, true);
+  }
+
   function initGlassEffects() {
+    initGlassSelects();
     initGlassPointerLight();
     initGlassGelPull();
     document.querySelectorAll("[data-glass-tabs]").forEach((c) => {
