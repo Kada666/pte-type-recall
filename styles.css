@@ -703,46 +703,137 @@ kbd.light {
 /* Diff Box */
 .diff-box {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
-  flex-wrap: wrap;
-  padding-top: 6px;
+  padding-top: 10px;
   border-top: 1px dashed var(--border-strong);
 }
 
+.diff-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .diff-label {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
-.diff-tokens {
+.diff-legend {
   display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.74rem;
+  color: var(--text-soft);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.legend-dot.wrong {
+  background: var(--err);
+}
+
+.legend-dot.expected {
+  background: var(--ok-bg);
+  border: 1px solid var(--ok);
+}
+
+.diff-grid {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.diff-row-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 1px;
+  flex-shrink: 0;
+}
+
+.diff-row-labels span {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+.diff-tokens {
+  display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: 4px;
+  row-gap: 10px;
   font-family: var(--font-mono);
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 600;
 }
 
-.diff-char {
-  padding: 1px 4px;
-  border-radius: 4px;
+.diff-col {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
 }
 
-.diff-char.match {
-  color: var(--ok);
+.diff-cell {
+  min-width: 24px;
+  height: 26px;
+  padding: 0 4px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
-.diff-char.wrong {
+.diff-cell.match {
+  color: var(--text);
+}
+
+.diff-cell.match-bottom {
+  color: var(--text-muted);
+}
+
+.diff-cell.wrong {
   background: var(--err);
   color: #ffffff;
-  text-decoration: line-through;
 }
 
-.diff-char.missing {
-  background: var(--warn-bg);
-  color: var(--warn);
-  border: 1px dashed var(--warn);
+.diff-cell.missing-slot {
+  border: 1px dashed var(--err-border);
+  background: rgba(194, 59, 59, 0.06);
+  color: var(--err);
+  font-size: 0.8rem;
+}
+
+.diff-cell.expected {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border: 1px solid var(--ok-border);
+  font-weight: 700;
+}
+
+.diff-cell.empty-slot {
+  color: var(--text-soft);
+  opacity: 0.45;
+  font-weight: 400;
 }
 
 .feedback-note {

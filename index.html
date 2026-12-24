@@ -710,46 +710,137 @@ kbd.light {
 /* Diff Box */
 .diff-box {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
-  flex-wrap: wrap;
-  padding-top: 6px;
+  padding-top: 10px;
   border-top: 1px dashed var(--border-strong);
 }
 
+.diff-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .diff-label {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
-.diff-tokens {
+.diff-legend {
   display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.74rem;
+  color: var(--text-soft);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.legend-dot.wrong {
+  background: var(--err);
+}
+
+.legend-dot.expected {
+  background: var(--ok-bg);
+  border: 1px solid var(--ok);
+}
+
+.diff-grid {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.diff-row-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 1px;
+  flex-shrink: 0;
+}
+
+.diff-row-labels span {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+.diff-tokens {
+  display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: 4px;
+  row-gap: 10px;
   font-family: var(--font-mono);
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 600;
 }
 
-.diff-char {
-  padding: 1px 4px;
-  border-radius: 4px;
+.diff-col {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
 }
 
-.diff-char.match {
-  color: var(--ok);
+.diff-cell {
+  min-width: 24px;
+  height: 26px;
+  padding: 0 4px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
-.diff-char.wrong {
+.diff-cell.match {
+  color: var(--text);
+}
+
+.diff-cell.match-bottom {
+  color: var(--text-muted);
+}
+
+.diff-cell.wrong {
   background: var(--err);
   color: #ffffff;
-  text-decoration: line-through;
 }
 
-.diff-char.missing {
-  background: var(--warn-bg);
-  color: var(--warn);
-  border: 1px dashed var(--warn);
+.diff-cell.missing-slot {
+  border: 1px dashed var(--err-border);
+  background: rgba(194, 59, 59, 0.06);
+  color: var(--err);
+  font-size: 0.8rem;
+}
+
+.diff-cell.expected {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border: 1px solid var(--ok-border);
+  font-weight: 700;
+}
+
+.diff-cell.empty-slot {
+  color: var(--text-soft);
+  opacity: 0.45;
+  font-weight: 400;
 }
 
 .feedback-note {
@@ -1390,8 +1481,20 @@ kbd.light {
 
           <!-- Character-level diff (shown only when user submitted a wrong spelling) -->
           <div class="diff-box hidden" id="diff-box">
-            <div class="diff-label">你的拼写对比：</div>
-            <div class="diff-tokens" id="diff-tokens"></div>
+            <div class="diff-header">
+              <span class="diff-label">拼写对比</span>
+              <span class="diff-legend">
+                <span class="legend-item"><i class="legend-dot wrong"></i>错打 / 多打</span>
+                <span class="legend-item"><i class="legend-dot expected"></i>正确字母</span>
+              </span>
+            </div>
+            <div class="diff-grid">
+              <div class="diff-row-labels" aria-hidden="true">
+                <span>你的</span>
+                <span>正确</span>
+              </div>
+              <div class="diff-tokens" id="diff-tokens"></div>
+            </div>
           </div>
 
           <p class="feedback-note hidden" id="feedback-note"></p>
@@ -2487,64 +2590,77 @@ window.BUILTIN_PTE_WORDS = [
     }
   }
 
-  /* -------------------- Character-Level LCS Diff -------------------- */
+  /* -------------------- Character-Level Aligned Diff -------------------- */
 
-  function computeCharDiff(attemptRaw, targetRaw) {
+  function computeAlignedDiff(attemptRaw, targetRaw) {
     const a = normalizeText(attemptRaw);
     const b = normalizeText(targetRaw);
     const m = a.length;
     const n = b.length;
 
+    // Levenshtein DP for clean vertical alignment (substitutions pair in the same column)
     const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][n] = m - i;
+    for (let j = 0; j <= n; j++) dp[m][j] = n - j;
+
     for (let i = m - 1; i >= 0; i--) {
       for (let j = n - 1; j >= 0; j--) {
         if (a[i] === b[j]) {
-          dp[i][j] = dp[i + 1][j + 1] + 1;
+          dp[i][j] = dp[i + 1][j + 1];
         } else {
-          dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+          dp[i][j] = 1 + Math.min(dp[i + 1][j + 1], dp[i + 1][j], dp[i][j + 1]);
         }
       }
     }
 
-    const tokens = [];
+    const cols = [];
     let i = 0;
     let j = 0;
     while (i < m && j < n) {
       if (a[i] === b[j]) {
-        tokens.push({ type: "match", char: b[j] });
+        cols.push({ kind: "match", top: a[i], bottom: b[j] });
         i++;
         j++;
-      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
-        tokens.push({ type: "wrong", char: a[i] });
+      } else if (dp[i][j] === dp[i + 1][j + 1] + 1) {
+        cols.push({ kind: "replace", top: a[i], bottom: b[j] });
+        i++;
+        j++;
+      } else if (dp[i][j] === dp[i + 1][j] + 1) {
+        cols.push({ kind: "extra", top: a[i], bottom: "" });
         i++;
       } else {
-        tokens.push({ type: "missing", char: b[j] });
+        cols.push({ kind: "missing", top: "", bottom: b[j] });
         j++;
       }
     }
     while (i < m) {
-      tokens.push({ type: "wrong", char: a[i] });
+      cols.push({ kind: "extra", top: a[i], bottom: "" });
       i++;
     }
     while (j < n) {
-      tokens.push({ type: "missing", char: b[j] });
+      cols.push({ kind: "missing", top: "", bottom: b[j] });
       j++;
     }
-    return tokens;
+    return cols;
   }
 
   function renderDiff(attempt, target) {
-    const tokens = computeCharDiff(attempt, target);
-    els.diffTokens.innerHTML = tokens
-      .map((t) => {
-        const display = t.char === " " ? "␣" : escapeHtml(t.char);
-        const title =
-          t.type === "match"
-            ? "拼写正确"
-            : t.type === "wrong"
-              ? "多打或打错的字母"
-              : "漏掉的字母";
-        return `<span class="diff-char ${t.type}" title="${title}">${display}</span>`;
+    const cols = computeAlignedDiff(attempt, target);
+    const fmt = (ch) => (ch === " " ? "␣" : escapeHtml(ch));
+
+    els.diffTokens.innerHTML = cols
+      .map((c) => {
+        if (c.kind === "match") {
+          return `<span class="diff-col" title="拼写正确"><span class="diff-cell match">${fmt(c.top)}</span><span class="diff-cell match-bottom">${fmt(c.bottom)}</span></span>`;
+        }
+        if (c.kind === "replace") {
+          return `<span class="diff-col" title="拼错：你打了 ${escapeHtml(c.top)}，应为 ${escapeHtml(c.bottom)}"><span class="diff-cell wrong">${fmt(c.top)}</span><span class="diff-cell expected">${fmt(c.bottom)}</span></span>`;
+        }
+        if (c.kind === "extra") {
+          return `<span class="diff-col" title="多打了 ${escapeHtml(c.top)}"><span class="diff-cell wrong">${fmt(c.top)}</span><span class="diff-cell empty-slot">·</span></span>`;
+        }
+        // missing
+        return `<span class="diff-col" title="漏掉了 ${escapeHtml(c.bottom)}"><span class="diff-cell missing-slot">_</span><span class="diff-cell expected">${fmt(c.bottom)}</span></span>`;
       })
       .join("");
   }

@@ -200,8 +200,20 @@
 
           <!-- Character-level diff (shown only when user submitted a wrong spelling) -->
           <div class="diff-box hidden" id="diff-box">
-            <div class="diff-label">你的拼写对比：</div>
-            <div class="diff-tokens" id="diff-tokens"></div>
+            <div class="diff-header">
+              <span class="diff-label">拼写对比</span>
+              <span class="diff-legend">
+                <span class="legend-item"><i class="legend-dot wrong"></i>错打 / 多打</span>
+                <span class="legend-item"><i class="legend-dot expected"></i>正确字母</span>
+              </span>
+            </div>
+            <div class="diff-grid">
+              <div class="diff-row-labels" aria-hidden="true">
+                <span>你的</span>
+                <span>正确</span>
+              </div>
+              <div class="diff-tokens" id="diff-tokens"></div>
+            </div>
           </div>
 
           <p class="feedback-note hidden" id="feedback-note"></p>

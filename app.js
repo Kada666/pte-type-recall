@@ -379,64 +379,77 @@
     }
   }
 
-  /* -------------------- Character-Level LCS Diff -------------------- */
+  /* -------------------- Character-Level Aligned Diff -------------------- */
 
-  function computeCharDiff(attemptRaw, targetRaw) {
+  function computeAlignedDiff(attemptRaw, targetRaw) {
     const a = normalizeText(attemptRaw);
     const b = normalizeText(targetRaw);
     const m = a.length;
     const n = b.length;
 
+    // Levenshtein DP for clean vertical alignment (substitutions pair in the same column)
     const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][n] = m - i;
+    for (let j = 0; j <= n; j++) dp[m][j] = n - j;
+
     for (let i = m - 1; i >= 0; i--) {
       for (let j = n - 1; j >= 0; j--) {
         if (a[i] === b[j]) {
-          dp[i][j] = dp[i + 1][j + 1] + 1;
+          dp[i][j] = dp[i + 1][j + 1];
         } else {
-          dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+          dp[i][j] = 1 + Math.min(dp[i + 1][j + 1], dp[i + 1][j], dp[i][j + 1]);
         }
       }
     }
 
-    const tokens = [];
+    const cols = [];
     let i = 0;
     let j = 0;
     while (i < m && j < n) {
       if (a[i] === b[j]) {
-        tokens.push({ type: "match", char: b[j] });
+        cols.push({ kind: "match", top: a[i], bottom: b[j] });
         i++;
         j++;
-      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
-        tokens.push({ type: "wrong", char: a[i] });
+      } else if (dp[i][j] === dp[i + 1][j + 1] + 1) {
+        cols.push({ kind: "replace", top: a[i], bottom: b[j] });
+        i++;
+        j++;
+      } else if (dp[i][j] === dp[i + 1][j] + 1) {
+        cols.push({ kind: "extra", top: a[i], bottom: "" });
         i++;
       } else {
-        tokens.push({ type: "missing", char: b[j] });
+        cols.push({ kind: "missing", top: "", bottom: b[j] });
         j++;
       }
     }
     while (i < m) {
-      tokens.push({ type: "wrong", char: a[i] });
+      cols.push({ kind: "extra", top: a[i], bottom: "" });
       i++;
     }
     while (j < n) {
-      tokens.push({ type: "missing", char: b[j] });
+      cols.push({ kind: "missing", top: "", bottom: b[j] });
       j++;
     }
-    return tokens;
+    return cols;
   }
 
   function renderDiff(attempt, target) {
-    const tokens = computeCharDiff(attempt, target);
-    els.diffTokens.innerHTML = tokens
-      .map((t) => {
-        const display = t.char === " " ? "␣" : escapeHtml(t.char);
-        const title =
-          t.type === "match"
-            ? "拼写正确"
-            : t.type === "wrong"
-              ? "多打或打错的字母"
-              : "漏掉的字母";
-        return `<span class="diff-char ${t.type}" title="${title}">${display}</span>`;
+    const cols = computeAlignedDiff(attempt, target);
+    const fmt = (ch) => (ch === " " ? "␣" : escapeHtml(ch));
+
+    els.diffTokens.innerHTML = cols
+      .map((c) => {
+        if (c.kind === "match") {
+          return `<span class="diff-col" title="拼写正确"><span class="diff-cell match">${fmt(c.top)}</span><span class="diff-cell match-bottom">${fmt(c.bottom)}</span></span>`;
+        }
+        if (c.kind === "replace") {
+          return `<span class="diff-col" title="拼错：你打了 ${escapeHtml(c.top)}，应为 ${escapeHtml(c.bottom)}"><span class="diff-cell wrong">${fmt(c.top)}</span><span class="diff-cell expected">${fmt(c.bottom)}</span></span>`;
+        }
+        if (c.kind === "extra") {
+          return `<span class="diff-col" title="多打了 ${escapeHtml(c.top)}"><span class="diff-cell wrong">${fmt(c.top)}</span><span class="diff-cell empty-slot">·</span></span>`;
+        }
+        // missing
+        return `<span class="diff-col" title="漏掉了 ${escapeHtml(c.bottom)}"><span class="diff-cell missing-slot">_</span><span class="diff-cell expected">${fmt(c.bottom)}</span></span>`;
       })
       .join("");
   }
