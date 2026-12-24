@@ -4,7 +4,1197 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PTE Recall Type — 整词回忆打字练习</title>
-  <link rel="stylesheet" href="styles.css" />
+  <style>
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-subtle: #efece5;
+  --surface-hover: #e7e3d9;
+  --border: #e2ddd2;
+  --border-strong: #cfc8ba;
+  --text: #1c1b18;
+  --text-muted: #666156;
+  --text-soft: #918a7d;
+  --accent: #24574a;
+  --accent-hover: #1b4339;
+  --accent-soft: #e6f0ed;
+  --ok: #1f7a4c;
+  --ok-bg: #eaf6ef;
+  --ok-border: #b8dfc8;
+  --err: #c23b3b;
+  --err-bg: #fdf0f0;
+  --err-border: #efc6c6;
+  --warn: #b4690e;
+  --warn-bg: #fdf5e7;
+  --shadow-sm: 0 1px 2px rgba(28, 27, 24, 0.05);
+  --shadow-md: 0 12px 32px rgba(28, 27, 24, 0.06);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, "SFMono-Regular", monospace;
+}
+
+[data-theme="dark"] {
+  --bg: #141517;
+  --surface: #1c1e22;
+  --surface-subtle: #25282e;
+  --surface-hover: #2e323a;
+  --border: #2c3038;
+  --border-strong: #3e4450;
+  --text: #f1efe9;
+  --text-muted: #a8a49b;
+  --text-soft: #75726b;
+  --accent: #4ca38c;
+  --accent-hover: #5db8a0;
+  --accent-soft: rgba(76, 163, 140, 0.16);
+  --ok: #4ec788;
+  --ok-bg: rgba(78, 199, 136, 0.12);
+  --ok-border: rgba(78, 199, 136, 0.35);
+  --err: #f06d6d;
+  --err-bg: rgba(240, 109, 109, 0.12);
+  --err-border: rgba(240, 109, 109, 0.35);
+  --warn: #e5a246;
+  --warn-bg: rgba(229, 162, 70, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hidden {
+  display: none !important;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+kbd.light {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+/* App Shell */
+.app-shell {
+  min-height: 100vh;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px 24px 36px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Topbar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: -0.02em;
+}
+
+.brand-text h1 {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.brand-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* Mode Switcher */
+.mode-switcher {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-subtle);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.mode-btn {
+  padding: 7px 14px;
+  border-radius: 9px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mode-btn:hover {
+  color: var(--text);
+}
+
+.mode-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--err-bg);
+  color: var(--err);
+  font-weight: 600;
+}
+
+.badge.zero {
+  background: var(--surface-hover);
+  color: var(--text-soft);
+}
+
+/* Topbar Actions */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-action-btn {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.icon-action-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.icon-action-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+}
+
+/* Subbar */
+.subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 0 12px;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.select-wrap select,
+.subtle-pill {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.select-wrap select:hover,
+.subtle-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.subtle-pill strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.stats-strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.stat-label {
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Progress Track */
+.progress-track {
+  width: 100%;
+  height: 3px;
+  background: var(--surface-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* Main Stage */
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 0 24px;
+}
+
+.card {
+  width: 100%;
+  max-width: 680px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 28px 34px 32px;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 26px;
+  min-height: 24px;
+}
+
+.meta-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tag-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.pos-pill {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-style: italic;
+  color: var(--text-soft);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--surface-subtle);
+}
+
+.word-stat-hint {
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+/* Prompt Area */
+.prompt-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+  min-height: 120px;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.core-meaning {
+  font-size: clamp(1.7rem, 3.8vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.audio-block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.speaker-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.speaker-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.speaker-btn:active {
+  transform: scale(0.97);
+}
+
+.speaker-btn .speaker-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+/* Prominent Speaker Mode for Audio-Only */
+.prompt-area.audio-only .speaker-btn {
+  padding: 16px 28px;
+  font-size: 1rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.prompt-area.audio-only .speaker-btn .speaker-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.speaker-btn.playing {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.speaker-btn.playing .speaker-icon {
+  color: #ffffff;
+}
+
+.speaker-btn.playing kbd {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+
+.speaker-btn.playing .wave-1 {
+  animation: pulseWave 0.7s infinite alternate;
+}
+
+.speaker-btn.playing .wave-2 {
+  animation: pulseWave 0.7s 0.2s infinite alternate;
+}
+
+@keyframes pulseWave {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+
+/* Input Section — strictly clean, zero letter hints */
+.input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.input-wrap {
+  position: relative;
+  border-bottom: 2px solid var(--border-strong);
+  transition: border-color 0.18s ease;
+}
+
+.input-wrap:focus-within {
+  border-bottom-color: var(--accent);
+}
+
+.input-wrap.state-ok {
+  border-bottom-color: var(--ok);
+}
+
+.input-wrap.state-err {
+  border-bottom-color: var(--err);
+  animation: shake 0.3s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-6px); }
+  45% { transform: translateX(6px); }
+  70% { transform: translateX(-4px); }
+  88% { transform: translateX(4px); }
+}
+
+.word-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 3.4vw, 2.05rem);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 12px 8px;
+  color: var(--text);
+}
+
+.word-input::placeholder {
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-soft);
+}
+
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.action-row-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.primary-btn:hover {
+  background: var(--accent-hover);
+}
+
+.primary-btn:active {
+  transform: scale(0.98);
+}
+
+.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.secondary-btn:hover {
+  background: var(--surface-hover);
+}
+
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ghost-btn:hover {
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+.danger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 15px;
+  border-radius: 10px;
+  background: var(--err-bg);
+  border: 1px solid var(--err-border);
+  color: var(--err);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.danger-btn:hover {
+  filter: brightness(0.96);
+}
+
+/* Feedback Panel */
+.feedback-panel {
+  margin-top: 24px;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feedback-panel.ok {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+}
+
+.feedback-panel.err {
+  background: var(--err-bg);
+  border-color: var(--err-border);
+}
+
+.feedback-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.feedback-status {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.feedback-panel.ok .feedback-status {
+  color: var(--ok);
+}
+
+.feedback-panel.err .feedback-status {
+  color: var(--err);
+}
+
+.feedback-phonetic {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.feedback-answer-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.correct-word {
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.feedback-meaning-inline {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Diff Box */
+.diff-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.diff-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.diff-tokens {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.diff-char {
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.diff-char.match {
+  color: var(--ok);
+}
+
+.diff-char.wrong {
+  background: var(--err);
+  color: #ffffff;
+  text-decoration: line-through;
+}
+
+.diff-char.missing {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px dashed var(--warn);
+}
+
+.feedback-note {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.reinforce-tip {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* Empty Card */
+.empty-card {
+  text-align: center;
+  padding: 52px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ok-bg);
+  color: var(--ok);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.empty-card p {
+  color: var(--text-muted);
+  max-width: 380px;
+  margin-bottom: 8px;
+}
+
+/* Shortcut Bar */
+.shortcut-bar {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text-soft);
+}
+
+.shortcut-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 18, 16, 0.52);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.modal {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-lg {
+  max-width: 780px;
+}
+
+.modal-sm {
+  max-width: 500px;
+}
+
+.modal-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.modal-header h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.modal-sub {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-btn:hover {
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+.modal-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 10px 24px 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.tab-btn {
+  padding: 9px 14px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+.tab-pane {
+  padding: 18px 24px 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Wordbook Table & Form */
+.word-list-toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.field-input,
+.field-select,
+.field-textarea {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 0.88rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.field-input:focus,
+.field-select:focus,
+.field-textarea:focus {
+  border-color: var(--accent);
+}
+
+.word-list-toolbar .field-input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.word-table-wrap {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.word-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.word-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-subtle);
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+
+.word-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.word-table tr:last-child td {
+  border-bottom: none;
+}
+
+.td-word {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.td-tag {
+  font-size: 0.74rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  display: inline-block;
+}
+
+.td-tag.custom {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.td-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.mini-btn {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+}
+
+.mini-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.mini-btn.del:hover {
+  background: var(--err-bg);
+  color: var(--err);
+}
+
+/* Batch Form */
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-row-inline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.field-group code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+.field-textarea {
+  font-family: var(--font-mono);
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.helper-text {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+}
+
+.modal-footer-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.status-msg {
+  font-size: 0.84rem;
+  color: var(--ok);
+  font-weight: 500;
+}
+
+/* Backup Cards */
+.backup-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.backup-card {
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.backup-card h3 {
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.backup-card p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.danger-card {
+  border-color: var(--err-border);
+}
+
+.file-btn {
+  cursor: pointer;
+}
+
+/* Settings List */
+.settings-list {
+  padding: 12px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.setting-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.setting-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.setting-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.toggle-row input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.84rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  z-index: 200;
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 14px 14px 28px;
+  }
+  .card {
+    padding: 22px 18px 24px;
+  }
+  .mode-switcher {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .mode-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 7px 6px;
+    font-size: 0.8rem;
+  }
+  .form-row-inline {
+    grid-template-columns: 1fr;
+  }
+  .stats-strip {
+    gap: 12px;
+  }
+  .shortcut-bar {
+    display: none;
+  }
+}
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -405,7 +1595,1797 @@
   <!-- Toast Notification -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data/words.js"></script>
-  <script src="app.js"></script>
+  <script>
+/**
+ * 内置 PTE 高频 / 易拼错核心词库（原型示例，持续扩充）
+ * 原则：每个单词只保留「一个浓缩的核心中文释义」，拒绝冗长多义项干扰联想。
+ */
+window.BUILTIN_PTE_WORDS = [
+  // === 易拼错高频词 ===
+  {
+    id: "builtin-accommodation",
+    word: "accommodation",
+    meaning: "住宿",
+    pos: "n.",
+    phonetic: "/əˌkɒməˈdeɪʃn/",
+    tag: "易拼错",
+    note: "双 c 双 m：ac-com-mo-da-tion"
+  },
+  {
+    id: "builtin-environment",
+    word: "environment",
+    meaning: "环境",
+    pos: "n.",
+    phonetic: "/ɪnˈvaɪrənmənt/",
+    tag: "易拼错",
+    note: "不要漏掉中间的 n：en-vi-ron-ment"
+  },
+  {
+    id: "builtin-government",
+    word: "government",
+    meaning: "政府",
+    pos: "n.",
+    phonetic: "/ˈɡʌvənmənt/",
+    tag: "易拼错",
+    note: "注意中间的 n：go-vern-ment"
+  },
+  {
+    id: "builtin-questionnaire",
+    word: "questionnaire",
+    meaning: "调查问卷",
+    pos: "n.",
+    phonetic: "/ˌkwestʃəˈneə(r)/",
+    tag: "易拼错",
+    note: "双 n + aire：question-naire"
+  },
+  {
+    id: "builtin-curriculum",
+    word: "curriculum",
+    meaning: "课程体系",
+    pos: "n.",
+    phonetic: "/kəˈrɪkjələm/",
+    tag: "易拼错",
+    note: "双 r + ulum：cur-ri-cu-lum"
+  },
+  {
+    id: "builtin-committee",
+    word: "committee",
+    meaning: "委员会",
+    pos: "n.",
+    phonetic: "/kəˈmɪti/",
+    tag: "易拼错",
+    note: "三组双字母：mm / tt / ee"
+  },
+  {
+    id: "builtin-necessary",
+    word: "necessary",
+    meaning: "必要的",
+    pos: "adj.",
+    phonetic: "/ˈnesəsəri/",
+    tag: "易拼错",
+    note: "单 c 双 s：ne-ces-sa-ry"
+  },
+  {
+    id: "builtin-colleague",
+    word: "colleague",
+    meaning: "同事",
+    pos: "n.",
+    phonetic: "/ˈkɒliːɡ/",
+    tag: "易拼错",
+    note: "双 l + eague：col-league"
+  },
+  {
+    id: "builtin-separate",
+    word: "separate",
+    meaning: "分开的 / 隔离",
+    pos: "adj./v.",
+    phonetic: "/ˈseprət/",
+    tag: "易拼错",
+    note: "中间是 a 不是 e：sep-a-rate"
+  },
+  {
+    id: "builtin-maintenance",
+    word: "maintenance",
+    meaning: "维护 / 保养",
+    pos: "n.",
+    phonetic: "/ˈmeɪntənəns/",
+    tag: "易拼错",
+    note: "中间是 ten 不是 tain：main-te-nance"
+  },
+  {
+    id: "builtin-privilege",
+    word: "privilege",
+    meaning: "特权",
+    pos: "n.",
+    phonetic: "/ˈprɪvəlɪdʒ/",
+    tag: "易拼错",
+    note: "没有 d：priv-i-lege"
+  },
+  {
+    id: "builtin-recommend",
+    word: "recommend",
+    meaning: "推荐",
+    pos: "v.",
+    phonetic: "/ˌrekəˈmend/",
+    tag: "易拼错",
+    note: "单 c 双 m：re-com-mend"
+  },
+  {
+    id: "builtin-embarrassment",
+    word: "embarrassment",
+    meaning: "尴尬",
+    pos: "n.",
+    phonetic: "/ɪmˈbærəsmənt/",
+    tag: "易拼错",
+    note: "双 r 双 s：em-bar-rass-ment"
+  },
+  {
+    id: "builtin-entrepreneur",
+    word: "entrepreneur",
+    meaning: "企业家",
+    pos: "n.",
+    phonetic: "/ˌɒntrəprəˈnɜː(r)/",
+    tag: "易拼错",
+    note: "法语借词：en-tre-pre-neur"
+  },
+  {
+    id: "builtin-bureaucracy",
+    word: "bureaucracy",
+    meaning: "官僚体制",
+    pos: "n.",
+    phonetic: "/bjʊəˈrɒkrəsi/",
+    tag: "易拼错",
+    note: "bureau + cracy：注意 eau 组合"
+  },
+
+  // === WFD 高频词 ===
+  {
+    id: "builtin-assignment",
+    word: "assignment",
+    meaning: "作业 / 任务",
+    pos: "n.",
+    phonetic: "/əˈsaɪnmənt/",
+    tag: "WFD高频",
+    note: "双 s，不要漏掉 g：as-sign-ment"
+  },
+  {
+    id: "builtin-bibliography",
+    word: "bibliography",
+    meaning: "参考文献目录",
+    pos: "n.",
+    phonetic: "/ˌbɪbliˈɒɡrəfi/",
+    tag: "WFD高频",
+    note: "biblio + graphy"
+  },
+  {
+    id: "builtin-deadline",
+    word: "deadline",
+    meaning: "截止日期",
+    pos: "n.",
+    phonetic: "/ˈdedlaɪn/",
+    tag: "WFD高频",
+    note: "合成词无空格：dead-line"
+  },
+  {
+    id: "builtin-extension",
+    word: "extension",
+    meaning: "延期",
+    pos: "n.",
+    phonetic: "/ɪkˈstenʃn/",
+    tag: "WFD高频",
+    note: "结尾是 -sion 不是 -tion"
+  },
+  {
+    id: "builtin-laboratory",
+    word: "laboratory",
+    meaning: "实验室",
+    pos: "n.",
+    phonetic: "/ləˈbɒrətri/",
+    tag: "WFD高频",
+    note: "注意澳音/英音常弱读中间的 o：la-bo-ra-to-ry"
+  },
+  {
+    id: "builtin-lecture",
+    word: "lecture",
+    meaning: "讲座 / 课程",
+    pos: "n.",
+    phonetic: "/ˈlektʃə(r)/",
+    tag: "WFD高频",
+    note: "WFD 极高频，注意单复数辨音"
+  },
+  {
+    id: "builtin-orientation",
+    word: "orientation",
+    meaning: "迎新会 / 方向",
+    pos: "n.",
+    phonetic: "/ˌɔːriənˈteɪʃn/",
+    tag: "WFD高频",
+    note: "orient + ation"
+  },
+  {
+    id: "builtin-plagiarism",
+    word: "plagiarism",
+    meaning: "抄袭 / 剽窃",
+    pos: "n.",
+    phonetic: "/ˈpleɪdʒərɪzəm/",
+    tag: "WFD高频",
+    note: "注意 gia：pla-gia-rism"
+  },
+  {
+    id: "builtin-prerequisite",
+    word: "prerequisite",
+    meaning: "先修条件",
+    pos: "n.",
+    phonetic: "/ˌpriːˈrekwəzɪt/",
+    tag: "WFD高频",
+    note: "pre + requisite"
+  },
+  {
+    id: "builtin-professor",
+    word: "professor",
+    meaning: "教授",
+    pos: "n.",
+    phonetic: "/prəˈfesə(r)/",
+    tag: "WFD高频",
+    note: "单 f 双 s，结尾是 -or"
+  },
+  {
+    id: "builtin-schedule",
+    word: "schedule",
+    meaning: "日程安排",
+    pos: "n.",
+    phonetic: "/ˈʃedjuːl/",
+    tag: "WFD高频",
+    note: "英音读 /ʃedjuːl/，美音读 /ˈskedʒuːl/"
+  },
+  {
+    id: "builtin-semester",
+    word: "semester",
+    meaning: "学期",
+    pos: "n.",
+    phonetic: "/sɪˈmestə(r)/",
+    tag: "WFD高频",
+    note: "se-mes-ter"
+  },
+  {
+    id: "builtin-seminar",
+    word: "seminar",
+    meaning: "研讨会",
+    pos: "n.",
+    phonetic: "/ˈsemɪnɑː(r)/",
+    tag: "WFD高频",
+    note: "结尾是 -ar：se-mi-nar"
+  },
+  {
+    id: "builtin-tuition",
+    word: "tuition",
+    meaning: "学费",
+    pos: "n.",
+    phonetic: "/tjuˈɪʃn/",
+    tag: "WFD高频",
+    note: "不要漏掉第二个 i：tu-i-tion"
+  },
+  {
+    id: "builtin-undergraduate",
+    word: "undergraduate",
+    meaning: "本科生",
+    pos: "n.",
+    phonetic: "/ˌʌndəˈɡrædʒuət/",
+    tag: "WFD高频",
+    note: "under + graduate"
+  },
+
+  // === 学术核心词 ===
+  {
+    id: "builtin-phenomenon",
+    word: "phenomenon",
+    meaning: "现象",
+    pos: "n.",
+    phonetic: "/fəˈnɒmɪnən/",
+    tag: "学术核心",
+    note: "单数 -on，复数 phenomena"
+  },
+  {
+    id: "builtin-hypothesis",
+    word: "hypothesis",
+    meaning: "假设",
+    pos: "n.",
+    phonetic: "/haɪˈpɒθəsɪs/",
+    tag: "学术核心",
+    note: "hypo + thesis"
+  },
+  {
+    id: "builtin-methodology",
+    word: "methodology",
+    meaning: "方法论",
+    pos: "n.",
+    phonetic: "/ˌmeθəˈdɒlədʒi/",
+    tag: "学术核心",
+    note: "method + ology"
+  },
+  {
+    id: "builtin-architecture",
+    word: "architecture",
+    meaning: "建筑学 / 架构",
+    pos: "n.",
+    phonetic: "/ˈɑːkɪtektʃə(r)/",
+    tag: "学术核心",
+    note: "ar-chi-tec-ture"
+  },
+  {
+    id: "builtin-archaeology",
+    word: "archaeology",
+    meaning: "考古学",
+    pos: "n.",
+    phonetic: "/ˌɑːkiˈɒlədʒi/",
+    tag: "学术核心",
+    note: "英式带 ae：ar-chae-o-lo-gy"
+  },
+  {
+    id: "builtin-psychology",
+    word: "psychology",
+    meaning: "心理学",
+    pos: "n.",
+    phonetic: "/saɪˈkɒlədʒi/",
+    tag: "学术核心",
+    note: "开头不发音的 p：psy-cho-lo-gy"
+  },
+  {
+    id: "builtin-philosophy",
+    word: "philosophy",
+    meaning: "哲学",
+    pos: "n.",
+    phonetic: "/fəˈlɒsəfi/",
+    tag: "学术核心",
+    note: "两个 ph：phi-lo-so-phy"
+  },
+  {
+    id: "builtin-metabolism",
+    word: "metabolism",
+    meaning: "新陈代谢",
+    pos: "n.",
+    phonetic: "/məˈtæbəlɪzəm/",
+    tag: "学术核心",
+    note: "me-ta-bo-lism"
+  },
+  {
+    id: "builtin-biodiversity",
+    word: "biodiversity",
+    meaning: "生物多样性",
+    pos: "n.",
+    phonetic: "/ˌbaɪəʊdaɪˈvɜːsəti/",
+    tag: "学术核心",
+    note: "bio + diversity"
+  },
+  {
+    id: "builtin-sustainability",
+    word: "sustainability",
+    meaning: "可持续性",
+    pos: "n.",
+    phonetic: "/səˌsteɪnəˈbɪləti/",
+    tag: "学术核心",
+    note: "sustain + ability"
+  },
+  {
+    id: "builtin-infrastructure",
+    word: "infrastructure",
+    meaning: "基础设施",
+    pos: "n.",
+    phonetic: "/ˈɪnfrəstrʌktʃə(r)/",
+    tag: "学术核心",
+    note: "infra + structure"
+  },
+  {
+    id: "builtin-anthropology",
+    word: "anthropology",
+    meaning: "人类学",
+    pos: "n.",
+    phonetic: "/ˌænθrəˈpɒlədʒi/",
+    tag: "学术核心",
+    note: "an-thro-po-lo-gy"
+  },
+  {
+    id: "builtin-statistics",
+    word: "statistics",
+    meaning: "统计学 / 数据",
+    pos: "n.",
+    phonetic: "/stəˈtɪstɪks/",
+    tag: "学术核心",
+    note: "sta-tis-tics，注意三个 t"
+  },
+  {
+    id: "builtin-innovation",
+    word: "innovation",
+    meaning: "创新",
+    pos: "n.",
+    phonetic: "/ˌɪnəˈveɪʃn/",
+    tag: "学术核心",
+    note: "双 n：in-no-va-tion"
+  },
+  {
+    id: "builtin-algorithm",
+    word: "algorithm",
+    meaning: "算法",
+    pos: "n.",
+    phonetic: "/ˈælɡərɪðəm/",
+    tag: "学术核心",
+    note: "结尾是 -thm：al-go-ri-thm"
+  },
+
+  // === 写作与 SST 高频词 ===
+  {
+    id: "builtin-significantly",
+    word: "significantly",
+    meaning: "显著地",
+    pos: "adv.",
+    phonetic: "/sɪɡˈnɪfɪkəntli/",
+    tag: "写作高频",
+    note: "signifi-cant-ly"
+  },
+  {
+    id: "builtin-consequently",
+    word: "consequently",
+    meaning: "因此 / 结果",
+    pos: "adv.",
+    phonetic: "/ˈkɒnsɪkwəntli/",
+    tag: "写作高频",
+    note: "con-se-quent-ly"
+  },
+  {
+    id: "builtin-nevertheless",
+    word: "nevertheless",
+    meaning: "尽管如此",
+    pos: "adv.",
+    phonetic: "/ˌnevəðəˈles/",
+    tag: "写作高频",
+    note: "三词合一：never-the-less"
+  },
+  {
+    id: "builtin-contemporary",
+    word: "contemporary",
+    meaning: "当代的",
+    pos: "adj.",
+    phonetic: "/kənˈtemprəri/",
+    tag: "写作高频",
+    note: "con-tem-po-ra-ry"
+  },
+  {
+    id: "builtin-deteriorate",
+    word: "deteriorate",
+    meaning: "恶化",
+    pos: "v.",
+    phonetic: "/dɪˈtɪəriəreɪt/",
+    tag: "写作高频",
+    note: "de-te-ri-o-rate"
+  },
+  {
+    id: "builtin-implement",
+    word: "implement",
+    meaning: "实施 / 落实",
+    pos: "v.",
+    phonetic: "/ˈɪmplɪment/",
+    tag: "写作高频",
+    note: "im-ple-ment"
+  },
+  {
+    id: "builtin-efficiency",
+    word: "efficiency",
+    meaning: "效率",
+    pos: "n.",
+    phonetic: "/ɪˈfɪʃnsi/",
+    tag: "写作高频",
+    note: "双 f + iency：ef-fi-cien-cy"
+  },
+  {
+    id: "builtin-perspective",
+    word: "perspective",
+    meaning: "视角 / 观点",
+    pos: "n.",
+    phonetic: "/pəˈspektɪv/",
+    tag: "写作高频",
+    note: "per-spec-tive"
+  },
+  {
+    id: "builtin-opportunity",
+    word: "opportunity",
+    meaning: "机会",
+    pos: "n.",
+    phonetic: "/ˌɒpəˈtjuːnəti/",
+    tag: "写作高频",
+    note: "双 p：op-por-tu-ni-ty"
+  },
+  {
+    id: "builtin-controversial",
+    word: "controversial",
+    meaning: "有争议的",
+    pos: "adj.",
+    phonetic: "/ˌkɒntrəˈvɜːʃl/",
+    tag: "写作高频",
+    note: "con-tro-ver-sial"
+  }
+];
+  </script>
+  <script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "pte_recall_type_state_v1";
+
+  const ACCENT_CYCLE = ["en-GB", "en-AU", "en-US"];
+  const ACCENT_LABELS = {
+    "en-GB": "英音 UK",
+    "en-AU": "澳音 AU",
+    "en-US": "美音 US"
+  };
+
+  const DEFAULT_SETTINGS = {
+    theme: "light",
+    mode: "meaning", // 'meaning' | 'audio' | 'both' | 'mistakes'
+    tagFilter: "all",
+    order: "shuffle", // 'shuffle' | 'mistakes-first' | 'sequential'
+    engine: "hybrid", // 'hybrid' | 'webspeech'
+    accent: "en-GB",
+    rate: 1,
+    autoNext: false,
+    playOnCorrect: true,
+    requireRetype: true,
+    showPos: true
+  };
+
+  // Persistent state
+  let state = {
+    settings: { ...DEFAULT_SETTINGS },
+    customWords: [], // { id, word, meaning, pos, phonetic, tag, note, custom: true }
+    removedBuiltinIds: [],
+    stats: {}, // { [wordId]: { right: 0, wrong: 0, inMistakes: false, lastSeen: 0 } }
+    daily: { date: todayStr(), count: 0 }
+  };
+
+  // Runtime session state
+  let queue = [];
+  let queueIndex = 0;
+  let currentWord = null;
+  let cardPhase = "answering"; // 'answering' | 'correct' | 'needs_retype' | 'wrong_ready'
+  let sessionCorrect = 0;
+  let sessionTotal = 0;
+  let streak = 0;
+  let peekedMeaning = false;
+  let autoNextTimer = null;
+  let activeAudioObj = null;
+  let toastTimer = null;
+
+  // DOM Elements
+  const $ = (id) => document.getElementById(id);
+
+  const els = {
+    modeBtns: document.querySelectorAll(".mode-btn"),
+    mistakeBadge: $("mistake-badge"),
+    tagFilter: $("tag-filter"),
+    orderSelect: $("order-select"),
+    accentQuickBtn: $("accent-quick-btn"),
+    accentQuickLabel: $("accent-quick-label"),
+
+    statProgress: $("stat-progress"),
+    statAccuracy: $("stat-accuracy"),
+    statStreak: $("stat-streak"),
+    statToday: $("stat-today"),
+    progressFill: $("progress-fill"),
+
+    emptyState: $("empty-state"),
+    emptyTitle: $("empty-title"),
+    emptyDesc: $("empty-desc"),
+    emptyActionBtn: $("empty-action-btn"),
+    practiceCard: $("practice-card"),
+
+    cardTag: $("card-tag"),
+    cardPos: $("card-pos"),
+    cardHistoryHint: $("card-history-hint"),
+
+    promptArea: $("prompt-area"),
+    meaningBlock: $("meaning-block"),
+    coreMeaning: $("core-meaning"),
+    audioBlock: $("audio-block"),
+    speakerBtn: $("speaker-btn"),
+    speakerLabel: $("speaker-label"),
+    peekMeaningBtn: $("peek-meaning-btn"),
+
+    inputWrap: $("input-wrap"),
+    wordInput: $("word-input"),
+    revealBtn: $("reveal-btn"),
+    submitBtn: $("submit-btn"),
+
+    feedbackPanel: $("feedback-panel"),
+    feedbackStatus: $("feedback-status"),
+    feedbackPhonetic: $("feedback-phonetic"),
+    feedbackWord: $("feedback-word"),
+    feedbackMeaning: $("feedback-meaning"),
+    diffBox: $("diff-box"),
+    diffTokens: $("diff-tokens"),
+    feedbackNote: $("feedback-note"),
+    reinforceTip: $("reinforce-tip"),
+
+    themeToggleBtn: $("theme-toggle-btn"),
+    themeIconSun: $("theme-icon-sun"),
+    themeIconMoon: $("theme-icon-moon"),
+
+    openWordbookBtn: $("open-wordbook-btn"),
+    openSettingsBtn: $("open-settings-btn"),
+    wordbookModal: $("wordbook-modal"),
+    settingsModal: $("settings-modal"),
+
+    totalWordCount: $("total-word-count"),
+    wordSearchInput: $("word-search-input"),
+    wordSourceFilter: $("word-source-filter"),
+    wordTableBody: $("word-table-body"),
+    batchTagInput: $("batch-tag-input"),
+    batchPosInput: $("batch-pos-input"),
+    batchWordsTextarea: $("batch-words-textarea"),
+    batchAddBtn: $("batch-add-btn"),
+    batchAddStatus: $("batch-add-status"),
+    exportJsonBtn: $("export-json-btn"),
+    importJsonInput: $("import-json-input"),
+    resetStatsBtn: $("reset-stats-btn"),
+    backupStatus: $("backup-status"),
+
+    settingEngine: $("setting-engine"),
+    settingAccent: $("setting-accent"),
+    settingRate: $("setting-rate"),
+    settingAutoNext: $("setting-auto-next"),
+    settingPlayOnCorrect: $("setting-play-on-correct"),
+    settingRequireRetype: $("setting-require-retype"),
+    settingShowPos: $("setting-show-pos"),
+
+    toast: $("toast")
+  };
+
+  /* -------------------- Utilities -------------------- */
+
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function normalizeText(str) {
+    return String(str || "")
+      .trim()
+      .replace(/\s+/g, " ")
+      .toLowerCase();
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      els.toast.classList.add("hidden");
+    }, 2400);
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  /* -------------------- Persistence -------------------- */
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+        state.customWords = Array.isArray(parsed.customWords) ? parsed.customWords : [];
+        state.removedBuiltinIds = Array.isArray(parsed.removedBuiltinIds) ? parsed.removedBuiltinIds : [];
+        state.stats = parsed.stats && typeof parsed.stats === "object" ? parsed.stats : {};
+        state.daily = parsed.daily && parsed.daily.date === todayStr()
+          ? parsed.daily
+          : { date: todayStr(), count: 0 };
+      }
+    } catch (err) {
+      console.warn("Failed to load state:", err);
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      console.warn("Failed to save state:", err);
+    }
+  }
+
+  /* -------------------- Word Catalog -------------------- */
+
+  function getAllWords() {
+    const builtins = (window.BUILTIN_PTE_WORDS || [])
+      .filter((w) => !state.removedBuiltinIds.includes(w.id))
+      .map((w) => ({ ...w, custom: false }));
+
+    const customByWord = new Map();
+    state.customWords.forEach((cw) => {
+      customByWord.set(normalizeText(cw.word), { ...cw, custom: true });
+    });
+
+    // If user added a custom word with the same spelling as a builtin, prefer user's version
+    const merged = builtins.filter((bw) => !customByWord.has(normalizeText(bw.word)));
+    return [...state.customWords.map((w) => ({ ...w, custom: true })), ...merged];
+  }
+
+  function getWordStat(wordId) {
+    if (!state.stats[wordId]) {
+      state.stats[wordId] = { right: 0, wrong: 0, inMistakes: false, lastSeen: 0 };
+    }
+    return state.stats[wordId];
+  }
+
+  function getMistakeCount() {
+    const all = getAllWords();
+    return all.filter((w) => state.stats[w.id]?.inMistakes).length;
+  }
+
+  function getFilteredPool() {
+    const all = getAllWords();
+    let pool = all;
+
+    if (state.settings.mode === "mistakes") {
+      pool = pool.filter((w) => state.stats[w.id]?.inMistakes);
+    }
+
+    const tag = state.settings.tagFilter;
+    if (tag === "__custom__") {
+      pool = pool.filter((w) => w.custom);
+    } else if (tag === "__builtin__") {
+      pool = pool.filter((w) => !w.custom);
+    } else if (tag !== "all") {
+      pool = pool.filter((w) => (w.tag || "未分类") === tag);
+    }
+
+    const order = state.settings.order;
+    if (order === "shuffle") {
+      return shuffleArray(pool);
+    }
+    if (order === "mistakes-first") {
+      return pool.slice().sort((a, b) => {
+        const sa = state.stats[a.id] || { wrong: 0, right: 0, inMistakes: false };
+        const sb = state.stats[b.id] || { wrong: 0, right: 0, inMistakes: false };
+        const scoreA = (sa.inMistakes ? 100 : 0) + sa.wrong * 5 - sa.right;
+        const scoreB = (sb.inMistakes ? 100 : 0) + sb.wrong * 5 - sb.right;
+        return scoreB - scoreA;
+      });
+    }
+    return pool;
+  }
+
+  function refreshTagFilterOptions() {
+    const all = getAllWords();
+    const tags = Array.from(new Set(all.map((w) => w.tag || "未分类")));
+    const current = state.settings.tagFilter;
+
+    const options = [
+      { value: "all", label: `全部词库 (${all.length})` },
+      { value: "__custom__", label: `我的自定义词 (${all.filter((w) => w.custom).length})` },
+      { value: "__builtin__", label: `内置 PTE 高频 (${all.filter((w) => !w.custom).length})` },
+      ...tags.map((t) => ({
+        value: t,
+        label: `标签：${t} (${all.filter((w) => (w.tag || "未分类") === t).length})`
+      }))
+    ];
+
+    els.tagFilter.innerHTML = options
+      .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
+      .join("");
+
+    const validValues = options.map((o) => o.value);
+    if (validValues.includes(current)) {
+      els.tagFilter.value = current;
+    } else {
+      state.settings.tagFilter = "all";
+      els.tagFilter.value = "all";
+    }
+  }
+
+  /* -------------------- Audio Engine -------------------- */
+
+  function stopAudio() {
+    if (activeAudioObj) {
+      activeAudioObj.pause();
+      activeAudioObj = null;
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    els.speakerBtn.classList.remove("playing");
+  }
+
+  function pickWebSpeechVoice(accent) {
+    if (!("speechSynthesis" in window)) return null;
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices || voices.length === 0) return null;
+
+    const exact = voices.find((v) => v.lang.toLowerCase() === accent.toLowerCase());
+    if (exact) return exact;
+    const prefix = voices.find((v) => v.lang.toLowerCase().startsWith(accent.toLowerCase()));
+    if (prefix) return prefix;
+    const anyEn = voices.find((v) => v.lang.toLowerCase().startsWith("en"));
+    return anyEn || null;
+  }
+
+  function speakViaWebSpeech(text) {
+    if (!("speechSynthesis" in window)) {
+      showToast("当前浏览器不支持本地语音合成");
+      els.speakerBtn.classList.remove("playing");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    const accent = state.settings.accent;
+    utter.lang = accent;
+    utter.rate = Number(state.settings.rate) || 1;
+    const voice = pickWebSpeechVoice(accent);
+    if (voice) utter.voice = voice;
+
+    els.speakerBtn.classList.add("playing");
+    utter.onend = () => els.speakerBtn.classList.remove("playing");
+    utter.onerror = () => els.speakerBtn.classList.remove("playing");
+    window.speechSynthesis.speak(utter);
+  }
+
+  function playWordAudio(wordText) {
+    if (!wordText) return;
+    stopAudio();
+
+    const accent = state.settings.accent;
+    const engine = state.settings.engine;
+
+    // For AU accent or offline-only setting, use Web Speech API directly
+    if (engine === "webspeech" || accent === "en-AU") {
+      speakViaWebSpeech(wordText);
+      return;
+    }
+
+    // Hybrid mode for UK / US: try natural Youdao dictvoice first, seamlessly fallback to Web Speech API
+    const type = accent === "en-GB" ? 1 : 2;
+    const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(wordText)}&type=${type}`;
+
+    const audio = new Audio(url);
+    audio.playbackRate = Number(state.settings.rate) || 1;
+    activeAudioObj = audio;
+
+    let fellBack = false;
+    const fallback = () => {
+      if (fellBack) return;
+      fellBack = true;
+      if (activeAudioObj === audio) activeAudioObj = null;
+      speakViaWebSpeech(wordText);
+    };
+
+    els.speakerBtn.classList.add("playing");
+    audio.onended = () => {
+      if (activeAudioObj === audio) activeAudioObj = null;
+      els.speakerBtn.classList.remove("playing");
+    };
+    audio.onerror = fallback;
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(fallback);
+    }
+  }
+
+  /* -------------------- Character-Level LCS Diff -------------------- */
+
+  function computeCharDiff(attemptRaw, targetRaw) {
+    const a = normalizeText(attemptRaw);
+    const b = normalizeText(targetRaw);
+    const m = a.length;
+    const n = b.length;
+
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = m - 1; i >= 0; i--) {
+      for (let j = n - 1; j >= 0; j--) {
+        if (a[i] === b[j]) {
+          dp[i][j] = dp[i + 1][j + 1] + 1;
+        } else {
+          dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+    }
+
+    const tokens = [];
+    let i = 0;
+    let j = 0;
+    while (i < m && j < n) {
+      if (a[i] === b[j]) {
+        tokens.push({ type: "match", char: b[j] });
+        i++;
+        j++;
+      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+        tokens.push({ type: "wrong", char: a[i] });
+        i++;
+      } else {
+        tokens.push({ type: "missing", char: b[j] });
+        j++;
+      }
+    }
+    while (i < m) {
+      tokens.push({ type: "wrong", char: a[i] });
+      i++;
+    }
+    while (j < n) {
+      tokens.push({ type: "missing", char: b[j] });
+      j++;
+    }
+    return tokens;
+  }
+
+  function renderDiff(attempt, target) {
+    const tokens = computeCharDiff(attempt, target);
+    els.diffTokens.innerHTML = tokens
+      .map((t) => {
+        const display = t.char === " " ? "␣" : escapeHtml(t.char);
+        const title =
+          t.type === "match"
+            ? "拼写正确"
+            : t.type === "wrong"
+              ? "多打或打错的字母"
+              : "漏掉的字母";
+        return `<span class="diff-char ${t.type}" title="${title}">${display}</span>`;
+      })
+      .join("");
+  }
+
+  /* -------------------- Practice Flow -------------------- */
+
+  function rebuildQueue(resetIndex = true) {
+    clearTimeout(autoNextTimer);
+    queue = getFilteredPool();
+    if (resetIndex) {
+      queueIndex = 0;
+    } else if (queueIndex >= queue.length) {
+      queueIndex = 0;
+    }
+    renderCurrentCard();
+    updateStatsUI();
+  }
+
+  function renderCurrentCard() {
+    clearTimeout(autoNextTimer);
+    stopAudio();
+    peekedMeaning = false;
+
+    if (!queue.length) {
+      els.practiceCard.classList.add("hidden");
+      els.emptyState.classList.remove("hidden");
+
+      if (state.settings.mode === "mistakes") {
+        els.emptyTitle.textContent = "错词本已清空";
+        els.emptyDesc.textContent = "目前没有待攻克的错词，切换其他模式继续刷词吧。";
+        els.emptyActionBtn.textContent = "回到纯意思模式";
+      } else {
+        els.emptyTitle.textContent = "当前筛选下暂无词汇";
+        els.emptyDesc.textContent = "可以切换顶部的词库筛选，或在「词库」中批量添加你的 PTE 核心词。";
+        els.emptyActionBtn.textContent = "查看全部词库";
+      }
+      updateStatsUI();
+      return;
+    }
+
+    els.emptyState.classList.add("hidden");
+    els.practiceCard.classList.remove("hidden");
+
+    currentWord = queue[queueIndex];
+    cardPhase = "answering";
+
+    // Card metadata
+    els.cardTag.textContent = currentWord.tag || "未分类";
+    if (state.settings.showPos && currentWord.pos) {
+      els.cardPos.textContent = currentWord.pos;
+      els.cardPos.classList.remove("hidden");
+    } else {
+      els.cardPos.classList.add("hidden");
+    }
+
+    const st = state.stats[currentWord.id];
+    if (st && (st.right > 0 || st.wrong > 0)) {
+      els.cardHistoryHint.textContent = `历史：对 ${st.right} · 错 ${st.wrong}`;
+    } else {
+      els.cardHistoryHint.textContent = "新词";
+    }
+
+    // Mode presentation
+    const mode = state.settings.mode;
+    els.coreMeaning.textContent = currentWord.meaning;
+
+    if (mode === "audio") {
+      els.promptArea.classList.add("audio-only");
+      els.meaningBlock.classList.add("hidden");
+      els.peekMeaningBtn.classList.remove("hidden");
+      els.peekMeaningBtn.textContent = "看核心释义";
+      els.speakerLabel.textContent = "点击听音拼写";
+    } else if (mode === "both") {
+      els.promptArea.classList.remove("audio-only");
+      els.meaningBlock.classList.remove("hidden");
+      els.peekMeaningBtn.classList.add("hidden");
+      els.speakerLabel.textContent = "播放发音";
+    } else {
+      // meaning or mistakes
+      els.promptArea.classList.remove("audio-only");
+      els.meaningBlock.classList.remove("hidden");
+      els.peekMeaningBtn.classList.add("hidden");
+      els.speakerLabel.textContent = "听音提示";
+    }
+
+    // Reset input & feedback
+    els.inputWrap.className = "input-wrap";
+    els.wordInput.value = "";
+    els.wordInput.disabled = false;
+    els.wordInput.placeholder =
+      mode === "audio"
+        ? "听音后完整拼出单词，按 Enter 确认"
+        : "凭记忆完整拼出单词，按 Enter 确认";
+
+    els.feedbackPanel.className = "feedback-panel hidden";
+    els.diffBox.classList.add("hidden");
+    els.feedbackNote.classList.add("hidden");
+    els.reinforceTip.classList.add("hidden");
+
+    els.revealBtn.classList.remove("hidden");
+    els.submitBtn.innerHTML = '检查拼写 <kbd class="kbd-hint light">Enter</kbd>';
+
+    updateStatsUI();
+
+    // Auto-play audio in Audio-Only and Both modes
+    if (mode === "audio" || mode === "both") {
+      setTimeout(() => {
+        if (currentWord) playWordAudio(currentWord.word);
+      }, 120);
+    }
+
+    els.wordInput.focus();
+  }
+
+  function showFeedback({ isCorrect, userAttempt, isReveal, isRetypeSuccess }) {
+    els.feedbackPanel.className = `feedback-panel ${isCorrect ? "ok" : "err"}`;
+    els.feedbackWord.textContent = currentWord.word;
+    els.feedbackPhonetic.textContent = currentWord.phonetic || "";
+    els.feedbackMeaning.textContent = currentWord.meaning;
+
+    if (currentWord.note) {
+      els.feedbackNote.textContent = `拼写提示：${currentWord.note}`;
+      els.feedbackNote.classList.remove("hidden");
+    } else {
+      els.feedbackNote.classList.add("hidden");
+    }
+
+    if (isCorrect) {
+      els.feedbackStatus.textContent = isRetypeSuccess ? "✓ 重打巩固通过" : "✓ 拼写正确";
+      els.diffBox.classList.add("hidden");
+      els.reinforceTip.classList.add("hidden");
+    } else {
+      els.feedbackStatus.textContent = isReveal ? "已显示答案（记入错词本）" : "✕ 拼写有误（记入错词本）";
+      if (!isReveal && userAttempt) {
+        renderDiff(userAttempt, currentWord.word);
+        els.diffBox.classList.remove("hidden");
+      } else {
+        els.diffBox.classList.add("hidden");
+      }
+
+      if (state.settings.requireRetype) {
+        els.reinforceTip.classList.remove("hidden");
+      } else {
+        els.reinforceTip.classList.add("hidden");
+      }
+    }
+
+    // In audio mode, reveal the core meaning block after submission so meaning links with sound
+    if (state.settings.mode === "audio") {
+      els.meaningBlock.classList.remove("hidden");
+      els.peekMeaningBtn.classList.add("hidden");
+    }
+  }
+
+  function incrementDailyCount() {
+    if (state.daily.date !== todayStr()) {
+      state.daily = { date: todayStr(), count: 0 };
+    }
+    state.daily.count += 1;
+  }
+
+  function handleSubmit() {
+    if (!currentWord) return;
+
+    // Already finished this card -> advance to next
+    if (cardPhase === "correct" || cardPhase === "wrong_ready") {
+      goToNextWord();
+      return;
+    }
+
+    const rawAttempt = els.wordInput.value;
+    const normalizedAttempt = normalizeText(rawAttempt);
+    const normalizedTarget = normalizeText(currentWord.word);
+
+    if (!normalizedAttempt) {
+      els.inputWrap.classList.remove("state-err");
+      void els.inputWrap.offsetWidth;
+      els.inputWrap.classList.add("state-err");
+      els.wordInput.focus();
+      return;
+    }
+
+    // Retype reinforcement stage after a mistake
+    if (cardPhase === "needs_retype") {
+      if (normalizedAttempt === normalizedTarget) {
+        cardPhase = "correct";
+        els.inputWrap.className = "input-wrap state-ok";
+        showFeedback({ isCorrect: true, isRetypeSuccess: true });
+        els.submitBtn.innerHTML = '下一个词 <kbd class="kbd-hint light">Enter</kbd>';
+        els.revealBtn.classList.add("hidden");
+        if (state.settings.playOnCorrect) playWordAudio(currentWord.word);
+        if (state.settings.autoNext) {
+          autoNextTimer = setTimeout(goToNextWord, 850);
+        }
+      } else {
+        els.inputWrap.className = "input-wrap state-err";
+        renderDiff(rawAttempt, currentWord.word);
+        els.diffBox.classList.remove("hidden");
+        els.wordInput.select();
+      }
+      return;
+    }
+
+    // Initial attempt evaluation
+    const st = getWordStat(currentWord.id);
+    st.lastSeen = Date.now();
+    sessionTotal += 1;
+    incrementDailyCount();
+
+    if (normalizedAttempt === normalizedTarget) {
+      sessionCorrect += 1;
+      streak += 1;
+      st.right += 1;
+      // Clear from mistakes list when typed correctly!
+      if (st.inMistakes) {
+        st.inMistakes = false;
+      }
+      saveState();
+
+      cardPhase = "correct";
+      els.inputWrap.className = "input-wrap state-ok";
+      showFeedback({ isCorrect: true });
+      els.submitBtn.innerHTML = '下一个词 <kbd class="kbd-hint light">Enter</kbd>';
+      els.revealBtn.classList.add("hidden");
+      updateStatsUI();
+
+      if (state.settings.playOnCorrect) {
+        playWordAudio(currentWord.word);
+      }
+
+      if (state.settings.autoNext) {
+        autoNextTimer = setTimeout(goToNextWord, 850);
+      }
+    } else {
+      streak = 0;
+      st.wrong += 1;
+      st.inMistakes = true;
+      saveState();
+
+      els.inputWrap.className = "input-wrap state-err";
+      showFeedback({ isCorrect: false, userAttempt: rawAttempt, isReveal: false });
+      playWordAudio(currentWord.word);
+      updateStatsUI();
+
+      if (state.settings.requireRetype) {
+        cardPhase = "needs_retype";
+        els.wordInput.value = "";
+        els.wordInput.placeholder = "请重新完整拼写一遍刚才的单词";
+        els.submitBtn.innerHTML = '确认重打 <kbd class="kbd-hint light">Enter</kbd>';
+        els.revealBtn.classList.add("hidden");
+        els.wordInput.focus();
+      } else {
+        cardPhase = "wrong_ready";
+        els.submitBtn.innerHTML = '下一个词 <kbd class="kbd-hint light">Enter</kbd>';
+        els.revealBtn.classList.add("hidden");
+      }
+    }
+  }
+
+  function handleReveal() {
+    if (!currentWord || cardPhase !== "answering") return;
+
+    const st = getWordStat(currentWord.id);
+    st.lastSeen = Date.now();
+    st.wrong += 1;
+    st.inMistakes = true;
+    sessionTotal += 1;
+    streak = 0;
+    incrementDailyCount();
+    saveState();
+
+    els.inputWrap.className = "input-wrap state-err";
+    showFeedback({ isCorrect: false, userAttempt: "", isReveal: true });
+    playWordAudio(currentWord.word);
+    updateStatsUI();
+
+    if (state.settings.requireRetype) {
+      cardPhase = "needs_retype";
+      els.wordInput.value = "";
+      els.wordInput.placeholder = "看清楚后完整拼打一遍建立肌肉记忆";
+      els.submitBtn.innerHTML = '确认拼打 <kbd class="kbd-hint light">Enter</kbd>';
+      els.revealBtn.classList.add("hidden");
+      els.wordInput.focus();
+    } else {
+      cardPhase = "wrong_ready";
+      els.submitBtn.innerHTML = '下一个词 <kbd class="kbd-hint light">Enter</kbd>';
+      els.revealBtn.classList.add("hidden");
+    }
+  }
+
+  function goToNextWord() {
+    clearTimeout(autoNextTimer);
+
+    // In mistakes mode, refresh pool if the word was cleared
+    if (state.settings.mode === "mistakes") {
+      const remaining = getFilteredPool();
+      if (!remaining.length) {
+        queue = [];
+        renderCurrentCard();
+        return;
+      }
+      // Keep advancing cleanly
+      queueIndex += 1;
+      if (queueIndex >= queue.length) {
+        queue = remaining;
+        queueIndex = 0;
+      } else {
+        // Skip words already cleared in this round
+        while (queueIndex < queue.length && !state.stats[queue[queueIndex].id]?.inMistakes) {
+          queueIndex += 1;
+        }
+        if (queueIndex >= queue.length) {
+          queue = remaining;
+          queueIndex = 0;
+        }
+      }
+      renderCurrentCard();
+      return;
+    }
+
+    queueIndex += 1;
+    if (queueIndex >= queue.length) {
+      showToast("本轮词库已刷完，已自动开启新一轮！");
+      rebuildQueue(true);
+      return;
+    }
+    renderCurrentCard();
+  }
+
+  /* -------------------- UI Sync -------------------- */
+
+  function updateStatsUI() {
+    const mistakeCount = getMistakeCount();
+    els.mistakeBadge.textContent = String(mistakeCount);
+    els.mistakeBadge.classList.toggle("zero", mistakeCount === 0);
+
+    const total = queue.length;
+    const currentDisplay = total ? Math.min(queueIndex + 1, total) : 0;
+    els.statProgress.textContent = `${currentDisplay} / ${total}`;
+
+    const pct = total ? Math.round((currentDisplay / total) * 100) : 0;
+    els.progressFill.style.width = `${pct}%`;
+
+    els.statAccuracy.textContent =
+      sessionTotal > 0 ? `${Math.round((sessionCorrect / sessionTotal) * 100)}%` : "—";
+    els.statStreak.textContent = String(streak);
+    els.statToday.textContent = String(state.daily.date === todayStr() ? state.daily.count : 0);
+  }
+
+  function applyTheme() {
+    const theme = state.settings.theme;
+    document.documentElement.setAttribute("data-theme", theme);
+    els.themeIconSun.classList.toggle("hidden", theme === "dark");
+    els.themeIconMoon.classList.toggle("hidden", theme !== "dark");
+  }
+
+  function syncSettingsControls() {
+    els.modeBtns.forEach((btn) => {
+      const isActive = btn.dataset.mode === state.settings.mode;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", String(isActive));
+    });
+
+    els.orderSelect.value = state.settings.order;
+    els.accentQuickLabel.textContent = ACCENT_LABELS[state.settings.accent] || "英音 UK";
+
+    els.settingEngine.value = state.settings.engine;
+    els.settingAccent.value = state.settings.accent;
+    els.settingRate.value = String(state.settings.rate);
+    els.settingAutoNext.checked = Boolean(state.settings.autoNext);
+    els.settingPlayOnCorrect.checked = Boolean(state.settings.playOnCorrect);
+    els.settingRequireRetype.checked = Boolean(state.settings.requireRetype);
+    els.settingShowPos.checked = Boolean(state.settings.showPos);
+  }
+
+  /* -------------------- Wordbook Modal -------------------- */
+
+  function renderWordbookTable() {
+    const all = getAllWords();
+    els.totalWordCount.textContent = String(all.length);
+
+    const keyword = normalizeText(els.wordSearchInput.value);
+    const source = els.wordSourceFilter.value;
+
+    const filtered = all.filter((w) => {
+      if (source === "custom" && !w.custom) return false;
+      if (source === "builtin" && w.custom) return false;
+      if (source === "mistakes" && !state.stats[w.id]?.inMistakes) return false;
+      if (keyword) {
+        const hay = `${w.word} ${w.meaning} ${w.tag || ""} ${w.note || ""}`.toLowerCase();
+        if (!hay.includes(keyword)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      els.wordTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-soft);padding:24px;">没有找到匹配的词汇</td></tr>`;
+      return;
+    }
+
+    els.wordTableBody.innerHTML = filtered
+      .map((w) => {
+        const st = state.stats[w.id] || { right: 0, wrong: 0, inMistakes: false };
+        const statText = st.inMistakes
+          ? `<span style="color:var(--err);font-weight:600;">错词 (${st.right}/${st.wrong})</span>`
+          : `对 ${st.right} / 错 ${st.wrong}`;
+        return `
+          <tr>
+            <td class="td-word">${escapeHtml(w.word)}</td>
+            <td>${escapeHtml(w.meaning)}</td>
+            <td><span class="td-tag ${w.custom ? "custom" : ""}">${escapeHtml(w.tag || "未分类")}</span></td>
+            <td>${statText}</td>
+            <td>
+              <div class="td-actions">
+                <button class="mini-btn" data-speak="${escapeHtml(w.word)}" title="试听">听</button>
+                <button class="mini-btn del" data-delete-id="${escapeHtml(w.id)}" data-is-custom="${w.custom}" title="移除">删</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  function parseBatchLines(rawText, defaultTag, defaultPos) {
+    const lines = rawText
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    const added = [];
+    for (const line of lines) {
+      // Support separators: | , tab , Chinese comma , English comma
+      let parts;
+      if (line.includes("|")) {
+        parts = line.split("|");
+      } else if (line.includes("\t")) {
+        parts = line.split("\t");
+      } else if (line.includes("，")) {
+        parts = line.split("，");
+      } else if (line.includes(",")) {
+        parts = line.split(",");
+      } else {
+        continue;
+      }
+
+      const word = (parts[0] || "").trim();
+      const meaning = (parts[1] || "").trim();
+      const note = (parts[2] || "").trim();
+
+      if (!word || !meaning) continue;
+
+      added.push({
+        id: `custom-${normalizeText(word).replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+        word,
+        meaning,
+        pos: defaultPos.trim(),
+        phonetic: "",
+        tag: defaultTag.trim() || "我的核心词",
+        note,
+        custom: true
+      });
+    }
+    return added;
+  }
+
+  function handleBatchAdd() {
+    const raw = els.batchWordsTextarea.value;
+    const tag = els.batchTagInput.value;
+    const pos = els.batchPosInput.value;
+    const parsed = parseBatchLines(raw, tag, pos);
+
+    if (!parsed.length) {
+      els.batchAddStatus.style.color = "var(--err)";
+      els.batchAddStatus.textContent = "未识别到有效词条，请按「英文 | 核心释义」格式输入";
+      return;
+    }
+
+    let inserted = 0;
+    let updated = 0;
+
+    parsed.forEach((item) => {
+      const idx = state.customWords.findIndex(
+        (cw) => normalizeText(cw.word) === normalizeText(item.word)
+      );
+      if (idx >= 0) {
+        state.customWords[idx] = {
+          ...state.customWords[idx],
+          meaning: item.meaning,
+          tag: item.tag,
+          pos: item.pos || state.customWords[idx].pos,
+          note: item.note || state.customWords[idx].note
+        };
+        updated += 1;
+      } else {
+        state.customWords.unshift(item);
+        inserted += 1;
+      }
+    });
+
+    saveState();
+    refreshTagFilterOptions();
+    renderWordbookTable();
+    rebuildQueue(false);
+
+    els.batchWordsTextarea.value = "";
+    els.batchAddStatus.style.color = "var(--ok)";
+    els.batchAddStatus.textContent = `已新增 ${inserted} 个词${updated ? `，更新 ${updated} 个词` : ""}！`;
+    showToast(`成功保存 ${inserted + updated} 个词条`);
+  }
+
+  function handleExportJson() {
+    const payload = {
+      app: "pte-type-recall",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      customWords: state.customWords,
+      removedBuiltinIds: state.removedBuiltinIds,
+      stats: state.stats
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `pte-recall-backup-${todayStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    els.backupStatus.textContent = "已导出 JSON 备份文件！";
+  }
+
+  function handleImportJson(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || "{}"));
+        let mergedWords = 0;
+
+        if (Array.isArray(data.customWords)) {
+          data.customWords.forEach((item) => {
+            if (!item || !item.word || !item.meaning) return;
+            const exists = state.customWords.some(
+              (cw) => normalizeText(cw.word) === normalizeText(item.word)
+            );
+            if (!exists) {
+              state.customWords.push({
+                id: item.id || `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                word: item.word,
+                meaning: item.meaning,
+                pos: item.pos || "",
+                phonetic: item.phonetic || "",
+                tag: item.tag || "导入词库",
+                note: item.note || "",
+                custom: true
+              });
+              mergedWords += 1;
+            }
+          });
+        }
+
+        if (data.stats && typeof data.stats === "object") {
+          state.stats = { ...state.stats, ...data.stats };
+        }
+
+        saveState();
+        refreshTagFilterOptions();
+        renderWordbookTable();
+        rebuildQueue(true);
+        els.backupStatus.style.color = "var(--ok)";
+        els.backupStatus.textContent = `导入成功：合并了 ${mergedWords} 个新词并同步了练习记录。`;
+        showToast("备份导入成功");
+      } catch (err) {
+        els.backupStatus.style.color = "var(--err)";
+        els.backupStatus.textContent = "导入失败：JSON 文件格式无效。";
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* -------------------- Modals & Events -------------------- */
+
+  function openModal(modalEl) {
+    modalEl.classList.remove("hidden");
+  }
+
+  function closeModal(modalEl) {
+    modalEl.classList.add("hidden");
+    els.wordInput.focus();
+  }
+
+  function isAnyModalOpen() {
+    return (
+      !els.wordbookModal.classList.contains("hidden") ||
+      !els.settingsModal.classList.contains("hidden")
+    );
+  }
+
+  function bindEvents() {
+    // Mode switching
+    els.modeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.settings.mode = btn.dataset.mode;
+        saveState();
+        syncSettingsControls();
+        rebuildQueue(true);
+      });
+    });
+
+    // Filters & Order
+    els.tagFilter.addEventListener("change", () => {
+      state.settings.tagFilter = els.tagFilter.value;
+      saveState();
+      rebuildQueue(true);
+    });
+
+    els.orderSelect.addEventListener("change", () => {
+      state.settings.order = els.orderSelect.value;
+      saveState();
+      rebuildQueue(true);
+    });
+
+    // Quick accent cycle
+    els.accentQuickBtn.addEventListener("click", () => {
+      const idx = ACCENT_CYCLE.indexOf(state.settings.accent);
+      const next = ACCENT_CYCLE[(idx + 1) % ACCENT_CYCLE.length];
+      state.settings.accent = next;
+      saveState();
+      syncSettingsControls();
+      showToast(`已切换发音：${ACCENT_LABELS[next]}`);
+      if (currentWord) playWordAudio(currentWord.word);
+    });
+
+    // Speaker & Peek meaning
+    els.speakerBtn.addEventListener("click", () => {
+      if (currentWord) playWordAudio(currentWord.word);
+      els.wordInput.focus();
+    });
+
+    els.peekMeaningBtn.addEventListener("click", () => {
+      peekedMeaning = !peekedMeaning;
+      els.meaningBlock.classList.toggle("hidden", !peekedMeaning);
+      els.peekMeaningBtn.textContent = peekedMeaning ? "隐藏释义" : "看核心释义";
+      els.wordInput.focus();
+    });
+
+    // Submit & Reveal
+    els.submitBtn.addEventListener("click", handleSubmit);
+    els.revealBtn.addEventListener("click", handleReveal);
+
+    els.emptyActionBtn.addEventListener("click", () => {
+      if (state.settings.mode === "mistakes") {
+        state.settings.mode = "meaning";
+      } else {
+        state.settings.tagFilter = "all";
+      }
+      saveState();
+      syncSettingsControls();
+      refreshTagFilterOptions();
+      rebuildQueue(true);
+    });
+
+    // Theme toggle
+    els.themeToggleBtn.addEventListener("click", () => {
+      state.settings.theme = state.settings.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+    });
+
+    // Modal triggers
+    els.openWordbookBtn.addEventListener("click", () => {
+      renderWordbookTable();
+      openModal(els.wordbookModal);
+    });
+
+    els.openSettingsBtn.addEventListener("click", () => {
+      syncSettingsControls();
+      openModal(els.settingsModal);
+    });
+
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = $(btn.dataset.closeModal);
+        if (target) closeModal(target);
+      });
+    });
+
+    [els.wordbookModal, els.settingsModal].forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeModal(backdrop);
+      });
+    });
+
+    // Wordbook modal tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.add("hidden"));
+        btn.classList.add("active");
+        const pane = $(`wtab-${btn.dataset.wtab}`);
+        if (pane) pane.classList.remove("hidden");
+      });
+    });
+
+    els.wordSearchInput.addEventListener("input", renderWordbookTable);
+    els.wordSourceFilter.addEventListener("change", renderWordbookTable);
+
+    els.wordTableBody.addEventListener("click", (e) => {
+      const speakBtn = e.target.closest("[data-speak]");
+      if (speakBtn) {
+        playWordAudio(speakBtn.dataset.speak);
+        return;
+      }
+      const delBtn = e.target.closest("[data-delete-id]");
+      if (delBtn) {
+        const id = delBtn.dataset.deleteId;
+        const isCustom = delBtn.dataset.isCustom === "true";
+        if (isCustom) {
+          state.customWords = state.customWords.filter((w) => w.id !== id);
+        } else {
+          if (!state.removedBuiltinIds.includes(id)) {
+            state.removedBuiltinIds.push(id);
+          }
+        }
+        delete state.stats[id];
+        saveState();
+        refreshTagFilterOptions();
+        renderWordbookTable();
+        rebuildQueue(false);
+        showToast("已移除该词条");
+      }
+    });
+
+    els.batchAddBtn.addEventListener("click", handleBatchAdd);
+    els.exportJsonBtn.addEventListener("click", handleExportJson);
+    els.importJsonInput.addEventListener("change", (e) => {
+      handleImportJson(e.target.files?.[0]);
+      e.target.value = "";
+    });
+
+    els.resetStatsBtn.addEventListener("click", () => {
+      if (!confirm("确定清空所有错词本记录与练习统计吗？（你自定义添加的词会保留）")) return;
+      state.stats = {};
+      state.daily = { date: todayStr(), count: 0 };
+      sessionCorrect = 0;
+      sessionTotal = 0;
+      streak = 0;
+      saveState();
+      renderWordbookTable();
+      rebuildQueue(true);
+      els.backupStatus.style.color = "var(--ok)";
+      els.backupStatus.textContent = "练习统计与错词本已重置。";
+      showToast("已重置学习统计");
+    });
+
+    // Settings changes
+    const bindSetting = (el, key, parse = (v) => v) => {
+      el.addEventListener("change", () => {
+        state.settings[key] = parse(el.type === "checkbox" ? el.checked : el.value);
+        saveState();
+        syncSettingsControls();
+        if (key === "showPos") renderCurrentCard();
+      });
+    };
+
+    bindSetting(els.settingEngine, "engine");
+    bindSetting(els.settingAccent, "accent");
+    bindSetting(els.settingRate, "rate", Number);
+    bindSetting(els.settingAutoNext, "autoNext");
+    bindSetting(els.settingPlayOnCorrect, "playOnCorrect");
+    bindSetting(els.settingRequireRetype, "requireRetype");
+    bindSetting(els.settingShowPos, "showPos");
+
+    // Global Keyboard Shortcuts
+    document.addEventListener("keydown", (e) => {
+      // Ctrl+K -> Wordbook
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (els.wordbookModal.classList.contains("hidden")) {
+          renderWordbookTable();
+          openModal(els.wordbookModal);
+        } else {
+          closeModal(els.wordbookModal);
+        }
+        return;
+      }
+
+      if (isAnyModalOpen()) {
+        if (e.key === "Escape") {
+          closeModal(els.wordbookModal);
+          closeModal(els.settingsModal);
+        }
+        return;
+      }
+
+      if (e.key === "Tab") {
+        e.preventDefault();
+        if (currentWord) playWordAudio(currentWord.word);
+        els.wordInput.focus();
+        return;
+      }
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (cardPhase === "answering") {
+          handleReveal();
+        } else if (cardPhase === "needs_retype") {
+          goToNextWord();
+        }
+        return;
+      }
+
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if ((e.ctrlKey || e.metaKey) && cardPhase === "needs_retype") {
+          goToNextWord();
+          return;
+        }
+        handleSubmit();
+      }
+    });
+  }
+
+  /* -------------------- Init -------------------- */
+
+  function init() {
+    loadState();
+    applyTheme();
+    refreshTagFilterOptions();
+    syncSettingsControls();
+    bindEvents();
+
+    // Warm up speechSynthesis voices list in Chromium
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+    }
+
+    rebuildQueue(true);
+  }
+
+  init();
+})();
+  </script>
 </body>
 </html>

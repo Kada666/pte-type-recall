@@ -58,12 +58,16 @@
 
 ```text
 pte-type-recall/
-├── index.html       # 主页面与交互布局
-├── styles.css       # 极简专注风格样式（含浅色 / 深色主题）
-├── app.js           # 练习引擎、音频播放、逐字母比对、本地词库管理
+├── index.html               # 单文件完整版（已内联全部样式、脚本与词库，双击即用）
+├── src/
+│   └── index.template.html  # HTML 模板源码
+├── styles.css               # 极简专注风格样式源码（含浅色 / 深色主题）
+├── app.js                   # 练习引擎源码（音频播放、逐字母比对、本地词库管理）
 ├── data/
-│   └── words.js     # 内置 PTE 高频 / 易拼错 / WFD / 学术核心起步词库（55 词）
-└── README.md        # 项目说明
+│   └── words.js             # 内置 PTE 高频 / 易拼错 / WFD / 学术核心起步词库（55 词）
+├── scripts/
+│   └── build.js             # 零依赖打包脚本（node scripts/build.js 重新生成单文件 index.html）
+└── README.md                # 项目说明
 ```
 
 ---
