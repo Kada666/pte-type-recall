@@ -22,14 +22,6 @@
   <div class="app-shell">
     <!-- Top Header -->
     <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark glass-tinted-accent" aria-hidden="true">PT</span>
-        <div class="brand-text">
-          <h1>PTE Recall Type</h1>
-          <p class="brand-sub">无字母提示 · 整词联想拼写</p>
-        </div>
-      </div>
-
       <!-- GlassTabs: Sliding Liquid-Glass Lens Mode Switcher -->
       <nav class="glass-tabs mode-switcher" id="mode-switcher" role="tablist" aria-label="练习模式" data-glass-tabs>
         <span class="glass-lens" aria-hidden="true"></span>
@@ -141,15 +133,15 @@
     <!-- Main Practice Stage -->
     <main class="stage" id="practice-stage">
       <!-- Empty State (e.g., empty mistake list) -->
-      <div class="glass-card empty-card hidden" id="empty-state" data-glass-light>
+      <div class="glass-card empty-card hidden" id="empty-state">
         <div class="empty-icon" aria-hidden="true">✓</div>
         <h2 id="empty-title">错词本已清空</h2>
         <p id="empty-desc">当前没有待攻克的错词，切换其他模式继续刷词吧。</p>
         <button class="glass-btn-tinted" id="empty-action-btn" data-glass-light data-glass-pull>回到纯意思模式</button>
       </div>
 
-      <!-- Active Practice Card (GlassCard) -->
-      <article class="glass-card practice-card" id="practice-card" data-glass-light>
+      <!-- Active Practice Card (Clean solid focal surface) -->
+      <article class="glass-card practice-card" id="practice-card">
         <div class="card-meta">
           <div class="meta-left">
             <span class="glass-badge tag-pill" id="card-tag">WFD高频</span>
